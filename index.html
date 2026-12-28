@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>语文背诵朗读卡 · 最终版</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', sans-serif;
+      background-color: #f8f7f4;
+      color: #1f332a;
+      line-height: 1.6;
+      padding: 12px 12px 40px;
+      min-height: 100vh;
+      font-size: 18px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app { max-width: 680px; margin: 0 auto; }
+
+    .card {
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: 0 6px 20px rgba(28, 90, 65, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      border: 1px solid #e9f0ec;
+    }
+
+    h1 { font-size: 1.85rem; color: #16694f; margin-bottom: 8px; font-weight: 700; letter-spacing: 0.3px; }
+
+    button {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 40px;
+      padding: 12px 18px;
+      background-color: #e6f0eb;
+      color: #145c43;
+      transition: background 0.15s, opacity 0.15s;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(28, 90, 65, 0.08);
+    }
+    button:active { background-color: #cfe3d9; transform: scale(0.98); }
+
+    button.primary {
+      background-color: #1f7a5c;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(31, 122, 92, 0.3);
+    }
+    button.primary:active { background-color: #16694f; }
+
+    button.danger {
+      background-color: #c94f4f;
+      color: #ffffff;
+    }
+    button.danger:active { background-color: #a83c3c; }
+
+    button.outline {
+      background: #ffffff;
+      border: 1.5px solid #8dc2ad;
+      color: #16694f;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    button.outline:active { background: #e6f0eb; }
+
+    textarea, input[type="text"], input[type="search"] {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1rem;
+      border: 1.5px solid #cfe0d8;
+      border-radius: 18px;
+      background: #ffffff;
+      color: #1f332a;
+      font-family: inherit;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      transition: border 0.2s;
+    }
+    textarea:focus, input:focus { border-color: #1f7a5c; box-shadow: 0 0 0 3px rgba(31,122,92,0.12); }
+
+    label { font-size: 0.95rem; color: #3f6b5a; margin-bottom: 4px; display: block; font-weight: 500; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .toolbar button { flex: 1 1 auto; min-width: 110px; font-size: 0.95rem; padding: 10px 10px; min-height: 44px; }
+
+    .record-item {
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 4px 14px rgba(28, 90, 65, 0.06);
+      padding: 14px 14px 12px;
+      margin-bottom: 14px;
+      border: 1px solid #e4efe9;
+    }
+    .record-title { font-weight: 700; font-size: 1.25rem; color: #145c43; margin-bottom: 4px; word-break: break-word; }
+    .record-preview {
+      font-size: 1.15rem;
+      color: #3d5c4f;
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .record-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #5e8273; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+
+    .record-actions { display: flex; gap: 6px; width: 100%; }
+    .record-actions button {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 8px 2px;
+      min-height: 40px;
+      font-size: 0.82rem;
+      border-radius: 30px;
+      white-space: nowrap;
+      background: #eef6f2;
+      color: #145c43;
+    }
+    .record-actions button:active { background: #d5e8df; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 30px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: #fdf0dd;
+      color: #a86b1d;
+    }
+    .status-badge.memorized {
+      background: #d7f0e5;
+      color: #0f6b48;
+    }
+
+    /* 全屏阅读页 */
+    .fullscreen-reader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #f8f7f4;
+      z-index: 1000;
+      overflow-y: auto;
+      padding: 70px 18px 100px;
+      display: none;
+      flex-direction: column;
+      box-sizing: border-box;
+    }
+    .fullscreen-reader.active { display: flex; }
+
+    .reader-back-btn {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 1010;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid #b7d4c8;
+      color: #145c43;
+      border-radius: 40px;
+      padding: 6px 18px;
+      font-size: 0.9rem;
+      min-height: 40px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      width: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    .reader-content { max-width: 680px; margin: 0 auto; width: 100%; }
+    .reader-title {
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: #0f4d39;
+      margin-bottom: 28px;
+      line-height: 1.3;
+      word-break: break-word;
+      padding: 0 4px;
+    }
+    .reader-text {
+      font-size: 1.9rem;
+      line-height: 1.85;
+      color: #1f332a;
+      padding: 0 4px;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .reader-sentence {
+      display: inline;
+      transition: font-size 0.18s ease, background 0.18s;
+      padding: 0 2px;
+      border-radius: 8px;
+    }
+    .reader-sentence.active {
+      font-size: 2.5rem;
+      background-color: #d7f0e5;
+      color: #0f4d39;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 14px;
+      display: inline;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .reader-controls {
+      position: fixed;
+      bottom: 20px;
+      left: 16px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-radius: 60px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 24px rgba(15, 77, 57, 0.15);
+      border: 1px solid #cfe0d8;
+      max-width: 680px;
+      margin: 0 auto;
+      z-index: 1005;
+    }
+    .reader-controls button {
+      padding: 8px 12px;
+      min-height: 44px;
+      min-width: 44px;
+      font-size: 0.95rem;
+      border-radius: 40px;
+      background: #ffffff;
+      border: 1.5px solid #b7d4c8;
+      color: #145c43;
+      flex: 0 1 auto;
+      font-weight: 600;
+    }
+    .reader-controls button:active { background: #e6f0eb; }
+
+    .reader-controls .speed-select {
+      background: #ffffff;
+      border: 1.5px solid #b7d4c8;
+      border-radius: 40px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      min-height: 44px;
+      color: #145c43;
+      font-family: inherit;
+      flex: 0 0 auto;
+      font-weight: 600;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #145c43;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 60px;
+      font-size: 0.95rem;
+      z-index: 2000;
+      box-shadow: 0 6px 20px rgba(15, 77, 57, 0.3);
+      opacity: 0;
+      transition: opacity 0.25s;
+      pointer-events: none;
+      max-width: 85vw;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+    .toast.show { opacity: 1; }
+
+    .empty-hint { text-align: center; padding: 40px 16px; color: #6e9482; font-size: 1rem; }
+
+    .search-filter { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .search-filter input { flex: 2 1 160px; min-height: 48px; }
+    .search-filter select {
+      flex: 1 1 120px;
+      min-height: 48px;
+      border-radius: 18px;
+      border: 1.5px solid #cfe0d8;
+      background: #fff;
+      font-size: 1rem;
+      padding: 0 12px;
+      font-family: inherit;
+      color: #1f332a;
+      outline: none;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="app" id="appMain">
+  <div class="card" id="inputCard">
+    <h1>📖 语文背诵卡</h1>
+    <label for="rawInput">标题和正文（第一行或“标题：”后识别为标题）</label>
+    <textarea id="rawInput" rows="6" placeholder="例如：&#10;静夜思&#10;床前明月光，疑是地上霜。&#10;举头望明月，低头思故乡。&#10;或：&#10;标题：春晓&#10;春眠不觉晓，处处闻啼鸟。&#10;夜来风雨声，花落知多少。"></textarea>
+    <div style="display: flex; gap: 12px; margin-top: 16px;">
+      <button class="primary" id="btnSaveAndRead" style="flex:1;">💾 保存并朗读</button>
+      <button id="btnSaveOnly" style="flex:1;">📥 只保存</button>
+    </div>
+  </div>
+
+  <div class="toolbar" id="listToolbar">
+    <button id="btnExportBackup" class="outline">📤 导出备份</button>
+    <button id="btnImportBackup" class="outline">📥 导入备份</button>
+    <button id="btnGenerateShare" class="outline">📨 生成分享卡片</button>
+    <button id="btnClearAll" class="danger">🗑️ 清空全部</button>
+  </div>
+
+  <div class="search-filter">
+    <input type="search" id="searchInput" placeholder="🔍 搜索标题或正文">
+    <select id="filterSelect">
+      <option value="all">全部状态</option>
+      <option value="memorized">已背熟</option>
+      <option value="pending">待背诵</option>
+    </select>
+  </div>
+
+  <div id="recordsList"></div>
+  <input type="file" id="fileImport" accept=".json,application/json" class="hidden">
+</div>
+
+<div class="fullscreen-reader" id="fullscreenReader">
+  <button class="reader-back-btn" id="readerBackBtn">← 返回</button>
+  <div class="reader-content">
+    <div class="reader-title" id="readerTitle"></div>
+    <div class="reader-text" id="readerText"></div>
+  </div>
+  <div class="reader-controls" id="readerControls">
+    <button id="btnPlayPause">▶️ 播放</button>
+    <button id="btnPrevSentence">⬅️ 上一句</button>
+    <button id="btnNextSentence">➡️ 下一句</button>
+    <button id="btnStopRead">⏹️ 停止</button>
+    <select id="speedSelect" class="speed-select" aria-label="语速">
+      <option value="0.7">0.7x</option>
+      <option value="0.9">0.9x</option>
+      <option value="1.0" selected>1.0x</option>
+      <option value="1.2">1.2x</option>
+      <option value="1.5">1.5x</option>
+    </select>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  (function() {
+    'use strict';
+    const APP_NAME = '语文背诵朗读卡';
+    const VERSION = '1.0';
+    const STORAGE_KEY = 'chineseReadingCards_v1';
+
+    let records = [];
+    let currentReaderRecord = null;
+    let currentSentenceIndex = 0;
+    let sentences = [];
+    let isReading = false;
+    let utterance = null;
+    let speechSynth = window.speechSynthesis || null;
+    let speechRate = 1.0;
+    let isSpeechAvailable = !!speechSynth;
+    let speechTimeout = null;
+    let sentenceSpans = [];
+
+    const rawInput = document.getElementById('rawInput');
+    const btnSaveAndRead = document.getElementById('btnSaveAndRead');
+    const btnSaveOnly = document.getElementById('btnSaveOnly');
+    const recordsList = document.getElementById('recordsList');
+    const searchInput = document.getElementById('searchInput');
+    const filterSelect = document.getElementById('filterSelect');
+    const btnExportBackup = document.getElementById('btnExportBackup');
+    const btnImportBackup = document.getElementById('btnImportBackup');
+    const btnGenerateShare = document.getElementById('btnGenerateShare');
+    const btnClearAll = document.getElementById('btnClearAll');
+    const fileImport = document.getElementById('fileImport');
+    const fullscreenReader = document.getElementById('fullscreenReader');
+    const readerBackBtn = document.getElementById('readerBackBtn');
+    const readerTitle = document.getElementById('readerTitle');
+    const readerText = document.getElementById('readerText');
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const btnPrevSentence = document.getElementById('btnPrevSentence');
+    const btnNextSentence = document.getElementById('btnNextSentence');
+    const btnStopRead = document.getElementById('btnStopRead');
+    const speedSelect = document.getElementById('speedSelect');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg, duration = 2000) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => { toastEl.classList.remove('show'); }, duration);
+    }
+
+    function generateId() { return 'id_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9); }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        if (m === '"') return '&quot;';
+        return m;
+      });
+    }
+
+    function parseTitleAndContent(raw) {
+      let title = '', content = '';
+      const lines = raw.split(/\r?\n/);
+      const nonEmptyLines = lines.filter(line => line.trim() !== '');
+      if (nonEmptyLines.length === 0) return { title: '无标题', content: raw.trim() };
+      const firstLine = nonEmptyLines[0].trim();
+      if (firstLine.startsWith('标题：') || firstLine.startsWith('标题:')) {
+        title = firstLine.replace(/^标题[：:]\s*/, '').trim();
+        const restLines = lines.slice(lines.indexOf(nonEmptyLines[0]) + 1);
+        content = restLines.join('\n').trim();
+      } else {
+        title = nonEmptyLines[0].trim();
+        const restLines = lines.slice(lines.indexOf(nonEmptyLines[0]) + 1);
+        content = restLines.join('\n').trim();
+      }
+      if (!title) title = '无标题';
+      if (!content) content = '（无正文）';
+      return { title, content };
+    }
+
+    function saveRecordsToStorage() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+      catch (e) { showToast('存储空间不足，保存失败'); }
+    }
+
+    function loadRecordsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) records = parsed; }
+      } catch (e) { records = []; }
+      records = records.map(r => ({
+        ...r,
+        status: r.status || 'pending',
+        createdAt: r.createdAt || new Date().toISOString(),
+        updatedAt: r.updatedAt || new Date().toISOString()
+      }));
+    }
+
+    function renderRecords() {
+      const keyword = (searchInput.value || '').trim().toLowerCase();
+      const filter = filterSelect.value;
+      let filtered = records.filter(r => {
+        const matchStatus = filter === 'all' ? true : (filter === 'memorized' ? r.status === 'memorized' : r.status === 'pending');
+        if (!matchStatus) return false;
+        if (!keyword) return true;
+        return (r.title && r.title.toLowerCase().includes(keyword)) || (r.content && r.content.toLowerCase().includes(keyword));
+      });
+      filtered.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+      if (filtered.length === 0) {
+        recordsList.innerHTML = '<div class="empty-hint">📭 暂无文章，请在上方录入</div>';
+        return;
+      }
+      let html = '';
+      filtered.forEach(rec => {
+        const statusText = rec.status === 'memorized' ? '已背熟' : '待背诵';
+        const statusClass = rec.status === 'memorized' ? 'memorized' : '';
+        const preview = rec.content.replace(/\n/g, ' ').substring(0, 60) + (rec.content.length > 60 ? '…' : '');
+        const created = new Date(rec.createdAt).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
+        const updated = new Date(rec.updatedAt).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
+        html += `
+          <div class="record-item" data-id="${rec.id}">
+            <div class="record-title">${escapeHtml(rec.title)}</div>
+            <div class="record-preview">${escapeHtml(preview)}</div>
+            <div class="record-meta">
+              <span class="status-badge ${statusClass}">${statusText}</span>
+              <span>📅 ${created} / 更新 ${updated}</span>
+            </div>
+            <div class="record-actions">
+              <button class="view-btn" data-action="view">👁️ 查看</button>
+              <button class="read-btn" data-action="read">🔊 朗读</button>
+              <button class="status-btn" data-action="toggleStatus">🔄 切换</button>
+              <button class="delete-btn" data-action="delete">🗑️ 删除</button>
+            </div>
+          </div>
+        `;
+      });
+      recordsList.innerHTML = html;
+      recordsList.querySelectorAll('.record-actions button').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const action = this.dataset.action;
+          const recordItem = this.closest('.record-item');
+          if (!recordItem) return;
+          const id = recordItem.dataset.id;
+          const record = records.find(r => r.id === id);
+          if (!record) return;
+          if (action === 'view') { openReader(record, false); }
+          else if (action === 'read') { openReader(record, true); }
+          else if (action === 'toggleStatus') {
+            record.status = record.status === 'memorized' ? 'pending' : 'memorized';
+            record.updatedAt = new Date().toISOString();
+            saveRecordsToStorage(); renderRecords(); showToast('状态已切换');
+          } else if (action === 'delete') {
+            if (confirm(`确定删除「${record.title}」吗？`)) {
+              records = records.filter(r => r.id !== id);
+              saveRecordsToStorage(); renderRecords(); showToast('已删除');
+            }
+          }
+        });
+      });
+    }
+
+    function splitIntoSentences(text) {
+      const regex = /[^。！？；\n]+[。！？；\n]?/g;
+      const matches = text.match(regex);
+      if (!matches) return [text];
+      return matches.map(s => s.trim()).filter(s => s.length > 0);
+    }
+
+    function renderReaderSentences(title, content) {
+      readerTitle.textContent = title;
+      let html = '';
+      const rawSentences = content.match(/[^。！？；\n]+[。！？；\n]?/g) || [content];
+      sentenceSpans = [];
+      rawSentences.forEach((sent, idx) => {
+        const trimmed = sent.trim();
+        if (trimmed === '' && sent.includes('\n')) { html += sent.replace(/\n/g, '<br>'); }
+        else {
+          const escaped = escapeHtml(sent);
+          html += `<span class="reader-sentence" data-index="${idx}">${escaped}</span>`;
+          sentenceSpans.push({ index: idx, text: sent });
+        }
+      });
+      readerText.innerHTML = html;
+      sentenceSpans = Array.from(readerText.querySelectorAll('.reader-sentence')).map((span, idx) => ({
+        index: idx, element: span, text: span.textContent
+      }));
+      sentences = sentenceSpans.map(s => s.text);
+    }
+
+    function highlightSentence(index) {
+      sentenceSpans.forEach(s => { if (s.element) s.element.classList.remove('active'); });
+      if (index >= 0 && index < sentenceSpans.length) {
+        const target = sentenceSpans[index];
+        if (target && target.element) {
+          target.element.classList.add('active');
+          target.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    function speakCurrentSentence() {
+      if (!isReading || !currentReaderRecord) return;
+      if (!isSpeechAvailable) { showToast('当前浏览器不支持语音朗读，请更换浏览器'); stopReading(); return; }
+      if (speechSynth.speaking) speechSynth.cancel();
+      clearTimeout(speechTimeout);
+      if (currentSentenceIndex >= sentences.length) { stopReading(); showToast('朗读完成'); return; }
+      highlightSentence(currentSentenceIndex);
+      let textToSpeak = sentences[currentSentenceIndex];
+      if (currentSentenceIndex === 0 && currentReaderRecord.title) textToSpeak = currentReaderRecord.title + '。' + textToSpeak;
+      utterance = new SpeechSynthesisUtterance(textToSpeak);
+      utterance.lang = 'zh-CN';
+      utterance.rate = speechRate;
+      utterance.pitch = 1;
+      const voices = speechSynth.getVoices();
+      const chineseVoice = voices.find(v => v.lang.includes('zh') || v.lang.includes('CN'));
+      if (chineseVoice) utterance.voice = chineseVoice;
+      utterance.onend = () => {
+        if (!isReading) return;
+        currentSentenceIndex++;
+        if (currentSentenceIndex < sentences.length) {
+          speechTimeout = setTimeout(() => { if (isReading) speakCurrentSentence(); }, 150);
+        } else { stopReading(); showToast('朗读完成'); }
+      };
+      utterance.onerror = (e) => { console.warn('语音错误', e); if (isReading) { showToast('语音播报出错，请重试'); stopReading(); } };
+      btnPlayPause.textContent = '⏸️ 暂停';
+      try { speechSynth.speak(utterance); }
+      catch (e) { showToast('无法启动朗读，请点击重试'); stopReading(); }
+    }
+
+    function startReading() {
+      if (!currentReaderRecord || sentences.length === 0) { showToast('没有可朗读的内容'); return; }
+      if (!isSpeechAvailable) { showToast('当前浏览器不支持语音朗读，请更换浏览器'); return; }
+      isReading = true;
+      btnPlayPause.textContent = '⏸️ 暂停';
+      if (currentSentenceIndex >= sentences.length) currentSentenceIndex = 0;
+      speakCurrentSentence();
+    }
+
+    function pauseReading() {
+      if (speechSynth.speaking) speechSynth.pause();
+      isReading = false;
+      btnPlayPause.textContent = '▶️ 继续';
+      clearTimeout(speechTimeout);
+    }
+
+    function resumeReading() {
+      if (!currentReaderRecord) return;
+      if (!isSpeechAvailable) { showToast('当前浏览器不支持语音朗读'); return; }
+      isReading = true;
+      btnPlayPause.textContent = '⏸️ 暂停';
+      if (speechSynth.paused) speechSynth.resume(); else speakCurrentSentence();
+    }
+
+    function stopReading() {
+      isReading = false;
+      if (speechSynth) speechSynth.cancel();
+      clearTimeout(speechTimeout);
+      btnPlayPause.textContent = '▶️ 播放';
+      sentenceSpans.forEach(s => { if (s.element) s.element.classList.remove('active'); });
+    }
+
+    function openReader(record, autoPlay) {
+      currentReaderRecord = record;
+      currentSentenceIndex = 0;
+      renderReaderSentences(record.title, record.content);
+      fullscreenReader.classList.add('active');
+      stopReading();
+      highlightSentence(0);
+      if (autoPlay) {
+        if (isSpeechAvailable) {
+          setTimeout(() => { if (fullscreenReader.classList.contains('active')) startReading(); }, 60);
+        } else { showToast('当前浏览器不支持语音朗读，请更换浏览器'); }
+      }
+    }
+
+    function closeReader() {
+      stopReading(); fullscreenReader.classList.remove('active');
+      currentReaderRecord = null; sentences = []; sentenceSpans = []; currentSentenceIndex = 0;
+    }
+
+    function saveArticle(autoRead) {
+      const raw = rawInput.value.trim();
+      if (!raw) { showToast('请先输入内容'); return; }
+      const { title, content } = parseTitleAndContent(raw);
+      const now = new Date().toISOString();
+      const newRecord = { id: generateId(), title, content, status: 'pending', createdAt: now, updatedAt: now };
+      records.push(newRecord); saveRecordsToStorage(); renderRecords(); showToast('已保存');
+      if (autoRead) openReader(newRecord, true);
+    }
+
+    function exportBackup() {
+      const backup = { app: APP_NAME, version: VERSION, exportedAt: new Date().toISOString(), records: records };
+      const dataStr = JSON.stringify(backup, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `语文朗读卡-备份-${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url); showToast('备份已导出');
+    }
+
+    function handleImportFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          let importedRecords = [];
+          if (Array.isArray(parsed)) importedRecords = parsed;
+          else if (parsed && Array.isArray(parsed.records)) importedRecords = parsed.records;
+          else { showToast('无法识别的备份格式'); return; }
+          const map = new Map(); records.forEach(r => map.set(r.id, r));
+          importedRecords.forEach(r => {
+            if (r.id) map.set(r.id, {
+              id: r.id, title: r.title || '无标题', content: r.content || '',
+              status: r.status || 'pending',
+              createdAt: r.createdAt || new Date().toISOString(),
+              updatedAt: r.updatedAt || new Date().toISOString()
+            });
+          });
+          records = Array.from(map.values()); saveRecordsToStorage(); renderRecords();
+          showToast(`已导入 ${importedRecords.length} 条记录`);
+        } catch (err) { showToast('导入失败：文件格式错误'); }
+      };
+      reader.onerror = () => showToast('读取文件失败');
+      reader.readAsText(file);
+    }
+
+    function generateShareHTML() {
+      if (records.length === 0) { showToast('暂无内容可分享'); return; }
+      const safeDataString = JSON.stringify(JSON.stringify(records));
+      const htmlContent = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>语文朗读卡 · 分享</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f8f7f4; color: #1f332a; padding: 12px; line-height: 1.6; font-size: 18px; }
+    .app { max-width: 680px; margin: 0 auto; }
+    .card { background: #fff; border-radius: 20px; box-shadow: 0 4px 14px rgba(28,90,65,0.06); padding: 18px 16px; margin-bottom: 16px; }
+    h1 { font-size: 1.8rem; color: #16694f; margin-bottom: 8px; font-weight: 700; }
+    .record-item { background: #fff; border-radius: 20px; box-shadow: 0 2px 10px rgba(28,90,65,0.05); padding: 14px; margin-bottom: 14px; border: 1px solid #e4efe9; }
+    .record-title { font-weight: 700; font-size: 1.25rem; color: #145c43; }
+    .record-preview { font-size: 1.1rem; color: #3d5c4f; margin: 6px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .record-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #5e8273; }
+    .status-badge { padding: 2px 10px; border-radius: 30px; font-size: 0.72rem; background: #fdf0dd; color: #a86b1d; }
+    .status-badge.memorized { background: #d7f0e5; color: #0f6b48; }
+    button { font-family: inherit; font-size: 1rem; border: none; border-radius: 40px; padding: 10px 16px; background: #e6f0eb; color: #145c43; min-height: 44px; font-weight: 600; }
+    button:active { background: #cfe3d9; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .toolbar button { flex: 1 1 auto; min-width: 110px; }
+    .empty-hint { text-align: center; padding: 40px; color: #6e9482; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>📚 分享的朗读卡</h1>
+    <div class="toolbar">
+      <button id="btnExport">📤 导出备份</button>
+      <button id="btnImport">📥 导入备份</button>
+    </div>
+    <div id="recordsList"></div>
+    <input type="file" id="fileImport" accept=".json" style="display:none">
+  </div>
+  <script>
+    (function(){
+      const SHARE_DATA = ${safeDataString};
+      let records = [];
+      try { records = JSON.parse(SHARE_DATA); } catch(e) { records = []; }
+      const existingRaw = localStorage.getItem('chineseReadingCards_v1');
+      let existing = [];
+      try { existing = JSON.parse(existingRaw) || []; } catch(e) { existing = []; }
+      const map = new Map();
+      existing.forEach(r => map.set(r.id, r));
+      records.forEach(r => { if (r.id) map.set(r.id, r); });
+      const merged = Array.from(map.values());
+      localStorage.setItem('chineseReadingCards_v1', JSON.stringify(merged));
+      function render() {
+        const container = document.getElementById('recordsList');
+        if (merged.length === 0) { container.innerHTML = '<div class="empty-hint">无内容</div>'; return; }
+        let html = '';
+        merged.forEach(rec => {
+          const statusText = rec.status === 'memorized' ? '已背熟' : '待背诵';
+          const statusClass = rec.status === 'memorized' ? 'memorized' : '';
+          const preview = (rec.content || '').replace(/\\n/g, ' ').substring(0, 60) + ((rec.content||'').length > 60 ? '…' : '');
+          html += \`<div class="record-item">
+            <div class="record-title">\${escapeHtml(rec.title || '无标题')}</div>
+            <div class="record-preview">\${escapeHtml(preview)}</div>
+            <div class="record-meta"><span class="status-badge \${statusClass}">\${statusText}</span><span>\${new Date(rec.createdAt).toLocaleDateString()}</span></div>
+          </div>\`;
+        });
+        container.innerHTML = html;
+      }
+      function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m; }); }
+      render();
+      document.getElementById('btnExport').addEventListener('click', function(){
+        const backup = { app: '语文背诵朗读卡', version: '1.0', exportedAt: new Date().toISOString(), records: merged };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = '语文朗读卡-备份.json'; a.click();
+        URL.revokeObjectURL(url);
+      });
+      document.getElementById('btnImport').addEventListener('click', function(){
+        document.getElementById('fileImport').click();
+      });
+      document.getElementById('fileImport').addEventListener('change', function(e){
+        const file = e.target.files[0]; if(!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev){
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            let imported = Array.isArray(parsed) ? parsed : (parsed.records || []);
+            const newMap = new Map(merged.map(r => [r.id, r]));
+            imported.forEach(r => { if(r.id) newMap.set(r.id, r); });
+            merged.length = 0; merged.push(...Array.from(newMap.values()));
+            localStorage.setItem('chineseReadingCards_v1', JSON.stringify(merged));
+            render(); alert('导入成功');
+          } catch(err) { alert('导入失败'); }
+        };
+        reader.readAsText(file);
+      });
+    })();
+  <\/script>
+</body>
+</html>`;
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `语文朗读卡-分享-${new Date().toISOString().slice(0,10)}.html`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url); showToast('分享卡片已生成');
+    }
+
+    function clearAll() {
+      if (records.length === 0) { showToast('暂无内容'); return; }
+      if (confirm('⚠️ 确定清空所有已保存的文章吗？此操作不可恢复。')) {
+        if (confirm('再次确认：真的要清空全部吗？')) {
+          records = []; saveRecordsToStorage(); renderRecords(); showToast('已清空全部');
+        }
+      }
+    }
+
+    function init() {
+      loadRecordsFromStorage(); renderRecords();
+      btnSaveAndRead.addEventListener('click', () => saveArticle(true));
+      btnSaveOnly.addEventListener('click', () => saveArticle(false));
+      btnExportBackup.addEventListener('click', exportBackup);
+      btnImportBackup.addEventListener('click', () => fileImport.click());
+      fileImport.addEventListener('change', (e) => {
+        const file = e.target.files[0]; if (file) handleImportFile(file);
+        fileImport.value = '';
+      });
+      btnGenerateShare.addEventListener('click', generateShareHTML);
+      btnClearAll.addEventListener('click', clearAll);
+      searchInput.addEventListener('input', renderRecords);
+      filterSelect.addEventListener('change', renderRecords);
+      readerBackBtn.addEventListener('click', closeReader);
+      btnPlayPause.addEventListener('click', () => {
+        if (!isReading) { if (speechSynth && speechSynth.paused) resumeReading(); else startReading(); }
+        else pauseReading();
+      });
+      btnPrevSentence.addEventListener('click', () => {
+        if (!currentReaderRecord) return;
+        if (currentSentenceIndex > 0) {
+          currentSentenceIndex--;
+          if (isReading) { speechSynth.cancel(); setTimeout(() => { if (isReading) speakCurrentSentence(); }, 100); }
+          else highlightSentence(currentSentenceIndex);
+        } else showToast('已是第一句');
+      });
+      btnNextSentence.addEventListener('click', () => {
+        if (!currentReaderRecord) return;
+        if (currentSentenceIndex < sentences.length - 1) {
+          currentSentenceIndex++;
+          if (isReading) { speechSynth.cancel(); setTimeout(() => { if (isReading) speakCurrentSentence(); }, 100); }
+          else highlightSentence(currentSentenceIndex);
+        } else showToast('已是最后一句');
+      });
+      btnStopRead.addEventListener('click', () => stopReading());
+      speedSelect.addEventListener('change', (e) => {
+        speechRate = parseFloat(e.target.value) || 1.0;
+        if (isReading && utterance) { speechSynth.cancel(); setTimeout(() => { if (isReading) speakCurrentSentence(); }, 100); }
+      });
+      if (speechSynth) speechSynth.getVoices();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+</script>
+</body>
+</html>
