@@ -30,8 +30,25 @@
     line-height: 1.7;
   }
   .app { max-width: 760px; margin: 0 auto; padding: 18px 14px 42px; }
-  body.detail-mode { overflow: hidden; }
-  body.detail-mode .app {
+  body.home-mode .app {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 24px;
+  }
+  body.home-mode #homePage {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  body.home-mode .home-tools {
+    margin-top: auto;
+    padding-top: 24px;
+  }
+  body.detail-mode,
+  body.list-mode { overflow: hidden; }
+  body.detail-mode .app,
+  body.list-mode .app {
     height: 100dvh;
     max-width: 760px;
     padding: 0 14px;
@@ -44,7 +61,14 @@
   body.detail-mode #homePage,
   body.detail-mode #listPage,
   body.detail-mode #formPage,
-  body.detail-mode .note { display: none !important; }
+  body.detail-mode .note,
+  body.list-mode header,
+  body.list-mode #homeStats,
+  body.list-mode #homePage,
+  body.list-mode #detailPage,
+  body.list-mode #formPage,
+  body.list-mode .note { display: none !important; }
+  body.detail-mode #topbar { display: none !important; }
   body.fullscreen-mode { overflow: hidden; }
   body.fullscreen-mode .app {
     height: 100dvh;
@@ -118,6 +142,54 @@
     padding: calc(10px + env(safe-area-inset-top)) 0 10px;
     background: var(--bg);
   }
+  body.list-mode #topbar {
+    position: static;
+    flex: 0 0 auto;
+    display: flex !important;
+    padding: calc(12px + env(safe-area-inset-top)) 0 10px;
+    background: var(--bg);
+  }
+  body.list-mode #topbar .topbar-title {
+    font-size: 20px;
+    font-weight: 900;
+  }
+  body.list-mode #topbar .back {
+    display: none;
+  }
+  body.list-mode #listPage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  body.list-mode .list-toolbar {
+    flex: 0 0 auto;
+  }
+  body.list-mode #titleList {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 10px;
+  }
+  body.list-mode #bottomBackBar {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+  body.list-mode #bottomBackBar .back {
+    margin-left: 0;
+    min-width: 132px;
+    padding: 9px 28px;
+    font-size: 14px;
+    font-weight: 800;
+  }
   body.detail-mode #detailPage {
     flex: 1 1 auto;
     min-height: 0;
@@ -133,8 +205,9 @@
     padding: 16px 18px calc(14px + env(safe-area-inset-bottom));
   }
   body.detail-mode .detail-title,
-  body.detail-mode .detail-author { flex: 0 0 auto; }
-  body.detail-mode .poem {
+  body.detail-mode .detail-author-row { flex: 0 0 auto; }
+  body.detail-mode .poem,
+  body.detail-mode .notes-page {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
@@ -186,12 +259,37 @@
     gap: 14px;
     margin-top: 18px;
   }
+  .home-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .import-btn,
+  .export-btn {
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    border-radius: 16px;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .import-btn {
+    background: #eef9ff;
+    color: #1677b8;
+    border: 1.5px solid #8fcbe8;
+  }
+  .export-btn {
+    background: #fff7e8;
+    color: #9a5a00;
+    border: 1.5px solid #f1c982;
+  }
   .category-card {
-    border: 1px solid var(--line);
+    border: 1.5px solid #8fcbe8;
     background: var(--card);
     border-radius: 20px;
     padding: 24px 20px;
-    box-shadow: var(--shadow);
+    box-shadow: 14px 14px 30px rgba(31, 112, 158, 0.32), -4px -4px 12px rgba(255, 255, 255, 0.85);
     cursor: pointer;
     display: flex;
     justify-content: space-between;
@@ -214,57 +312,119 @@
   .category-name { font-size: 22px; font-weight: 800; margin: 0 0 4px; }
   .category-desc { color: var(--muted); font-size: 14px; margin: 0; }
   .arrow { color: var(--muted); font-size: 24px; }
-  .list { margin-top: 14px; display: grid; gap: 10px; }
+  .list { margin-top: 14px; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-items: start; gap: 10px; }
   .title-item {
     width: 100%;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+    align-self: start;
     text-align: left;
-    border: 1px solid var(--line);
     background: var(--card);
-    border-radius: 16px;
-    padding: 16px;
-    box-shadow: var(--shadow);
+    border: 1.5px solid #8fcbe8;
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 11px 11px 24px rgba(31, 112, 158, 0.28), -3px -3px 10px rgba(255, 255, 255, 0.8);
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    justify-content: flex-start;
+    gap: 6px;
+    overflow: hidden;
   }
   .title-item:active { transform: scale(.99); }
   .title-item .name { font-size: 19px; font-weight: 800; }
-  .title-item .author { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .title-item .author { color: var(--muted); font-size: 14px; margin-top: 0; }
   .title-main {
     min-width: 0;
-    flex: 1;
     width: 100%;
+    max-width: 100%;
+    align-self: stretch;
     text-align: left;
-    padding: 13px 14px;
+    padding: 0;
     margin: 0;
     background: #eaf7ff;
     border: 1px solid #cdeafb;
-    border-radius: 14px;
+    border-radius: 12px;
     box-shadow: 0 4px 12px rgba(20, 103, 158, .09);
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .title-main .title-inner {
+    width: 100%;
+    padding: 10px 12px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .title-main .name {
+    color: #087fc4;
+    font-size: 19px;
+    line-height: 1.35;
+  }
+  .title-main .author {
+    color: #60788e;
+    font-size: 13px;
+    margin-top: 0;
   }
   .title-actions {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 8px;
+    justify-items: stretch;
+    gap: 6px;
     width: 100%;
+    min-height: 0;
+    height: auto;
+    padding: 0 2px;
+    margin: 0;
+    flex: 0 0 auto;
+  }
+  .title-actions.has-delete {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .title-actions .full-mini,
+  .title-actions .read-mini,
+  .title-actions .status,
+  .title-actions .delete-slot,
+  .title-actions .delete-mini {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 5px 4px;
+    font-size: 13px;
+    line-height: 1.2;
+    height: auto;
+    min-height: 0;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .title-actions .delete-slot {
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+  .title-actions .delete-slot .delete-mini {
+    flex: 1 1 auto;
   }
   .delete-mini {
     border: 1px solid #f0c7c7;
     background: #fff5f5;
     color: #a33a3a;
     border-radius: 999px;
-    padding: 7px 11px;
-    font-size: 13px;
+    padding: 5px 9px;
+    font-size: 12px;
   }
   .full-mini, .read-mini {
     border: 1px solid var(--line);
     border-radius: 999px;
-    padding: 7px 11px;
-    font-size: 13px;
+    padding: 7px 13px;
+    font-size: 14px;
     white-space: nowrap;
   }
   .full-mini {
@@ -278,9 +438,9 @@
   }
   .status {
     flex: 0 0 auto;
-    font-size: 12px;
+    font-size: 14px;
     border-radius: 999px;
-    padding: 5px 9px;
+    padding: 6px 11px;
     background: var(--primary-soft);
     color: var(--primary);
   }
@@ -294,14 +454,84 @@
     box-shadow: var(--shadow);
     margin-top: 14px;
   }
+  .detail-author-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 6px 0 14px;
+  }
   .detail-title { font-size: 25px; font-weight: 900; margin: 0; }
-  .detail-author { color: var(--muted); margin: 6px 0 14px; }
+  .detail-author {
+    color: var(--muted);
+    margin: 0;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .notes-btn {
+    flex: 0 0 76px;
+    width: 76px;
+    min-height: 30px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1.5px solid #8fcbe8;
+    background: #eef9ff;
+    color: #1677b8;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .notes-btn.disabled {
+    border-color: #d7dde4;
+    background: #f3f5f7;
+    color: #9aa3ad;
+    cursor: not-allowed;
+  }
+  .notes-btn.active {
+    background: #1677b8;
+    color: #fff;
+  }
+  .notes-page {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0 0 14px;
+    padding: 16px;
+    border: 1.5px solid #b9def2;
+    border-radius: 14px;
+    background: #f4fbff;
+  }
+  .notes-panel-title {
+    color: #1677b8;
+    font-size: 18px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  .notes-content {
+    color: #334155;
+    font-size: 17px;
+    line-height: 2;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .notes-content .read-line {
+    display: block;
+    border-radius: 8px;
+    padding: 4px 6px;
+    margin: 6px -6px;
+    transition: background .15s ease, color .15s ease;
+  }
+  .notes-content .read-line.active {
+    background: #d9efff;
+    color: #075b91;
+    font-weight: 900;
+  }
   .poem {
-    font-size: 20px;
-    line-height: 2.1;
-    padding: 14px 0;
-    border-top: 1px dashed var(--line);
-    border-bottom: 1px dashed var(--line);
+    font-size: 23px;
+    line-height: 2.05;
+    color: #211b15;
+    white-space: pre-wrap;
+    word-break: break-word;
   }
   .read-line {
     display: block;
@@ -313,12 +543,10 @@
     transition: background .18s ease, color .18s ease, transform .18s ease;
   }
   .read-line.active {
-    background: #b9ecff;
+    background: #d9efff;
     color: #075b91;
-    font-size: 23px;
-    font-weight: 800;
+    font-weight: 900;
     line-height: 2.05;
-    transform: scale(1.01);
   }
   .read-line.title-line.active {
     font-size: 25px;
@@ -341,174 +569,119 @@
   .actions {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 16px;
+    gap: 10px;
+    margin-top: 14px;
   }
-  #detailPage .actions {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    row-gap: 10px;
-  }
-  #detailPage .actions .speak,
-  #detailPage .actions .loop-btn {
-    grid-column: span 3;
-  }
-  #detailPage .actions .speak {
-    grid-column: 1 / span 3;
-  }
-  #detailPage .actions .loop-btn {
-    grid-column: 4 / span 3;
-  }
-  #detailPage .actions .known-btn {
-    grid-column: 1 / span 2;
-  }
-  #detailPage .actions .hard-btn {
-    grid-column: 3 / span 2;
-  }
-  #detailPage .actions .edit-btn {
-    grid-column: 5 / span 2;
-  }
-  #detailPage .actions button {
-    padding-left: 6px;
-    padding-right: 6px;
-    white-space: nowrap;
-  }
-  button {
-    border: 0;
-    border-radius: 12px;
-    padding: 12px 8px;
+  .actions button,
+  .detail-tools button {
+    min-height: 46px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--primary);
     font-size: 15px;
-    cursor: pointer;
-  }
-  .speak { background: var(--primary); color: #fff; }
-  .known-btn {
-    background: #eafaf2;
-    color: #087a4e;
-    border: 1.5px solid #8bd9b6;
     font-weight: 800;
   }
-  .hard-btn {
-    background: var(--red-soft);
-    color: var(--red);
-    border: 1.5px solid #f5a1a1;
-    font-weight: 800;
-  }
-  .known-btn.active {
-    background: #08a86a;
-    color: #fff;
-    border-color: #08a86a;
-    box-shadow: 0 6px 14px rgba(8, 168, 106, .28);
-  }
-  .hard-btn.active {
-    background: var(--red);
-    color: #fff;
-    border-color: var(--red);
-    box-shadow: 0 6px 14px rgba(229, 35, 35, .28);
-  }
-  .loop-btn { background: var(--primary-soft); color: var(--primary); }
-  .loop-btn.active { background: var(--primary); color: #fff; }
-  .note {
-    color: var(--muted);
-    font-size: 13px;
-    margin-top: 16px;
-  }
-  .empty {
-    text-align: center;
-    color: var(--muted);
-    padding: 42px 10px;
-  }
-  .list-toolbar {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 10px;
-  }
-  .add-btn {
+  .speak {
     background: var(--primary);
     color: #fff;
-    padding: 10px 16px;
-    border-radius: 999px;
+    border-color: var(--primary);
+  }
+  .loop-btn.active {
+    background: var(--primary);
+    color: #fff;
   }
   .detail-tools {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
     margin-top: 10px;
   }
-  .edit-btn {
-    background: var(--primary-soft);
-    color: var(--primary);
+  .known-btn.active {
+    background: var(--green-soft);
+    color: var(--green);
+    border-color: var(--green);
   }
-  .delete-btn {
-    background: #fde8e8;
-    color: #a33a3a;
+  .hard-btn.active {
+    background: var(--red-soft);
+    color: var(--red);
+    border-color: var(--red);
   }
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin: 16px 0 4px;
-  }
-  .stat {
+  .form-card {
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 10px 8px;
-    text-align: center;
+    border-radius: 20px;
+    padding: 18px;
     box-shadow: var(--shadow);
   }
-  .stat b { display: block; font-size: 22px; color: var(--primary); }
-  .stat span { font-size: 12px; color: var(--muted); }
-  .stat.known b { color: var(--green); }
-  .stat.hard b { color: var(--red); }
-  .field-label {
+  label {
     display: block;
-    margin: 16px 0 6px;
     font-weight: 800;
-    font-size: 15px;
+    margin: 14px 0 7px;
   }
-  .text-input, .text-area {
+  input, textarea {
     width: 100%;
-    border: 1px solid var(--line);
-    background: #fff;
-    border-radius: 14px;
-    padding: 13px 14px;
+    border: 1.5px solid #cde7f7;
+    border-radius: 13px;
+    padding: 12px;
     font-size: 16px;
-    line-height: 1.7;
-    outline: none;
+    font-family: inherit;
+    background: #f8fcff;
     color: var(--ink);
   }
-  .text-area { resize: vertical; }
-  .form-actions { grid-template-columns: 1fr 1fr; }
+  textarea { min-height: 170px; resize: vertical; line-height: 1.8; }
+  .form-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .save-btn {
+    background: var(--primary);
+    color: #fff;
+    border: 0;
+    border-radius: 14px;
+    min-height: 48px;
+    font-size: 16px;
+    font-weight: 900;
+  }
+  .cancel-btn {
+    background: #f1f5f9;
+    color: #475569;
+    border: 0;
+    border-radius: 14px;
+    min-height: 48px;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .empty {
+    padding: 34px 18px;
+    text-align: center;
+    color: var(--muted);
+    background: #fff;
+    border: 1px dashed #b9dcf5;
+    border-radius: 18px;
+  }
+  .note {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 16px 4px 0;
+  }
   .hidden { display: none !important; }
   @media (max-width: 480px) {
-    .poem { font-size: 19px; }
-    #detailPage .actions { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    #detailPage .actions .known-btn,
-    #detailPage .actions .hard-btn,
-    #detailPage .actions .edit-btn {
-      font-size: 12px;
-      padding-left: 3px;
-      padding-right: 3px;
-    }
+    .app { padding: 14px 10px 32px; }
+    .detail-title { font-size: 22px; }
+    .poem { font-size: 21px; }
+    .actions button, .detail-tools button { font-size: 14px; }
   }
 </style>
 </head>
-<body>
+<body class="home-mode">
 <div class="app">
   <header>
     <h1>中考语文背诵卡</h1>
-    <p class="sub">先选分类，再选篇目，点击标题查看正文并朗读</p>
+    <p class="sub">古诗、文言文、手动录入，支持注解、朗读、标记和导入导出。</p>
   </header>
-
-  <section class="stats" id="homeStats">
-    <div class="stat"><b id="statTotal">0</b><span>总篇目</span></div>
-    <div class="stat known"><b id="statKnown">0</b><span>已背诵</span></div>
-    <div class="stat hard"><b id="statHard">0</b><span>待巩固</span></div>
-  </section>
-
-  <div class="topbar hidden" id="topbar">
-    <div class="topbar-title" id="topbarTitle"></div>
-    <button class="back" id="backBtn">返回</button>
-  </div>
 
   <section id="homePage">
     <div class="category-grid">
@@ -516,78 +689,101 @@
         <div class="category-icon">诗</div>
         <div class="category-main">
           <p class="category-name">古诗类</p>
-          <p class="category-desc">诗词、曲、乐府等背诵篇目</p>
+          <p class="category-desc" id="poemCount">0 篇</p>
         </div>
         <div class="arrow">›</div>
       </div>
-
       <div class="category-card" data-category="wenyan">
         <div class="category-icon">文</div>
         <div class="category-main">
           <p class="category-name">文言文类</p>
-          <p class="category-desc">古文、议论文、记、序等背诵篇目</p>
+          <p class="category-desc" id="wenyanCount">0 篇</p>
         </div>
         <div class="arrow">›</div>
       </div>
-
       <div class="category-card" data-category="custom">
         <div class="category-icon">录</div>
         <div class="category-main">
           <p class="category-name">手动录入</p>
-          <p class="category-desc">自行添加作文、素材、背诵内容等</p>
+          <p class="category-desc" id="customCount">0 篇</p>
         </div>
         <div class="arrow">›</div>
       </div>
     </div>
+
+    <div class="home-tools">
+      <button class="import-btn" id="importBtn" type="button">导入 TXT 数据</button>
+      <button class="export-btn" id="exportBtn" type="button">导出全部数据</button>
+      <input type="file" id="importFile" accept=".txt,text/plain" class="hidden">
+    </div>
+
+    <div id="homeStats"></div>
   </section>
 
   <section id="listPage" class="hidden">
-    <div class="list-toolbar" id="listToolbar">
-      <button class="add-btn hidden" id="addBtn">＋ 手动添加</button>
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">列表</div>
+      <button class="back" id="listBackBtn" type="button">返回</button>
+    </div>
+    <div class="list-toolbar">
+      <button class="save-btn hidden" id="addBtn" type="button">新增篇目</button>
     </div>
     <div class="list" id="titleList"></div>
+    <div id="bottomBackBar">
+      <button class="back" id="bottomListBackBtn" type="button">返回首页</button>
+    </div>
   </section>
 
   <section id="detailPage" class="hidden">
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">详情</div>
+    </div>
     <article class="detail-card">
       <h2 class="detail-title" id="detailTitle"></h2>
-      <div class="detail-author" id="detailAuthor"></div>
-      <div class="poem" id="detailText"></div>
-      <div class="actions">
-        <button class="speak" id="speakBtn">朗读</button>
-        <button class="loop-btn" id="loopBtn">循环播放</button>
-        <button class="known-btn" id="knownBtn">已背</button>
-        <button class="hard-btn" id="hardBtn">不熟</button>
-        <button class="edit-btn" id="fullscreenBtn">全屏全文</button>
+      <div class="detail-author-row">
+        <p class="detail-author" id="detailAuthor"></p>
+        <button class="notes-btn" id="notesBtn" type="button">注解</button>
       </div>
-      <div class="detail-tools hidden" id="detailTools">
-        <button class="edit-btn" id="editBtn">编辑</button>
-        <button class="delete-btn" id="deleteBtn">删除</button>
+
+      <div class="poem" id="detailText"></div>
+      <div class="notes-page hidden" id="notesPage">
+        <div class="notes-panel-title">注解</div>
+        <div class="notes-content" id="notesContent"></div>
+      </div>
+
+      <div class="actions">
+        <button class="speak" id="speakBtn" type="button">朗读</button>
+        <button class="loop-btn" id="loopBtn" type="button">循环播放</button>
+        <button class="detail-back-btn" id="detailBackBtn" type="button">返回</button>
+      </div>
+      <div class="detail-tools" id="detailTools">
+        <button class="known-btn" id="knownBtn" type="button">已背</button>
+        <button class="hard-btn" id="hardBtn" type="button">不熟</button>
+        <button id="fullscreenBtn" type="button">全屏全文</button>
+        <button id="copyBtn" type="button">复制全文</button>
       </div>
     </article>
   </section>
 
   <section id="formPage" class="hidden">
-    <article class="detail-card">
-      <h2 class="detail-title" id="formTitle">添加内容</h2>
-      <label class="field-label" for="pasteArea">整段粘贴，自动识别</label>
-      <textarea class="text-area" id="pasteArea" rows="7" placeholder="可直接粘贴：标题、作者/出处、正文。粘贴后点“自动识别”，会自动拆分到下面三栏。"></textarea>
-      <div class="actions form-actions">
-        <button class="speak" id="parseBtn">自动识别</button>
-        <button class="known-btn" id="clearPasteBtn">清空粘贴框</button>
+    <div class="topbar">
+      <div class="topbar-title">录入篇目</div>
+      <button class="back" id="formBackBtn" type="button">返回</button>
+    </div>
+    <div class="form-card">
+      <label for="inputTitle">标题</label>
+      <input id="inputTitle" type="text" placeholder="例如：观沧海">
+      <label for="inputAuthor">作者 / 出处</label>
+      <input id="inputAuthor" type="text" placeholder="例如：曹操">
+      <label for="inputText">正文</label>
+      <textarea id="inputText" placeholder="每行一句或一段"></textarea>
+      <label for="inputNotes">注解</label>
+      <textarea id="inputNotes" placeholder="按 ①②③ 分行填写"></textarea>
+      <div class="form-actions">
+        <button class="cancel-btn" id="cancelBtn" type="button">取消</button>
+        <button class="save-btn" id="saveBtn" type="button">保存</button>
       </div>
-
-      <label class="field-label" for="inputTitle">标题</label>
-      <input class="text-input" id="inputTitle" type="text" placeholder="例如：作文素材一">
-      <label class="field-label" for="inputAuthor">作者/出处/分类备注（可不填）</label>
-      <input class="text-input" id="inputAuthor" type="text" placeholder="例如：自己整理">
-      <label class="field-label" for="inputText">正文</label>
-      <textarea class="text-area" id="inputText" rows="12" placeholder="识别后的正文会显示在这里，也可以手动修改"></textarea>
-      <div class="actions form-actions">
-        <button class="speak" id="saveBtn">保存</button>
-        <button class="known-btn" id="cancelBtn">取消</button>
-      </div>
-    </article>
+    </div>
   </section>
 
   <p class="note">古诗、文言文为内置数据；“手动录入”的内容保存在当前浏览器中，可随时添加、编辑、删除。</p>
@@ -605,46 +801,48 @@
 </div>
 
 <script>
-/*
-  数据替换说明：
-  category:
-    poem = 古诗类
-    wenyan = 文言文类
-  每一条：
-    id：唯一编号，不要重复
-    title：标题
-    author：作者/出处
-    text：正文，换行直接回车即可
-*/
 const DATA = {
   poem: [
     {
-      id: "test-poem-01",
-      title: "静夜思",
-      author: "唐·李白",
-      text: "床前明月光，疑是地上霜。\n举头望明月，低头思故乡。"
+      id: "poem-guancanghai",
+      title: "观沧海",
+      author: "曹操",
+      text: "东临碣石，以观沧海。\n水何澹澹，山岛竦峙。\n树木丛生，百草丰茂。\n秋风萧瑟，洪波涌起。\n日月之行，若出其中；\n星汉灿烂，若出其里。\n幸甚至哉，歌以咏志。",
+      notes: "① 选自《曹操集·诗集》（中华书局2018年版）。这是曹操诗《步出夏门行》的第一章。曹操（155—220），字孟德，沛国谯（qiáo）县（今安徽亳州）人，东汉末政治家、军事家、文学家。\n② 临：到达，登上。\n③ 碣（jié）石：山名，在今河北昌黎西北。东汉建安十二年（207）秋天，曹操征乌桓时曾路经这里。\n④ 澹（dàn）澹：水波荡漾的样子。\n⑤ 竦峙（sǒng zhì）：耸立。竦、峙，都是耸立的意思。\n⑥ 星汉：银河。\n⑦ 幸甚至哉：幸运得很，好极了。幸，幸运。至，达到极点。最后两句诗在《步出夏门行》各章末尾都有，是诗歌合乐时所加的套语，与正文内容没有直接关系。"
     },
     {
-      id: "test-poem-02",
-      title: "春晓",
-      author: "唐·孟浩然",
-      text: "春眠不觉晓，处处闻啼鸟。\n夜来风雨声，花落知多少。"
+      id: "poem-cibeigushanxia",
+      title: "次北固山下",
+      author: "王湾",
+      text: "客路青山外，行舟绿水前。\n潮平两岸阔，风正一帆悬。\n海日生残夜，江春入旧年。\n乡书何处达，归雁洛阳边。",
+      notes: "① 选自《全唐诗》卷一百一十五（中华书局1960年版）。次，停宿。北固山，在今江苏镇江北。王湾，生卒年不详，洛阳（今属河南）人，唐代诗人。\n② 客路：旅人前行的路。\n③ 潮平两岸阔：潮水涨满，与两岸齐平，整个江面十分开阔。\n④ 海日生残夜：夜还未消尽，红日已从海上升起。残夜，夜将尽未尽之时。\n⑤ 江春入旧年：旧年未过，江上新春已来。\n⑥ 归雁洛阳边：希望北归的大雁捎一封家书到洛阳。"
+    },
+    {
+      id: "poem-wenwangchangling",
+      title: "闻王昌龄左迁龙标遥有此寄",
+      author: "李白",
+      text: "杨花落尽子规啼，闻道龙标过五溪。\n我寄愁心与明月，随君直到夜郎西。",
+      notes: "⑦ 选自《李白集校注》卷十三（上海古籍出版社1980年版）。王昌龄（？—约756），字少伯，京兆长安（今陕西西安）人，唐代诗人。天宝年间被贬为龙标尉。左迁，指降职。古代以右为尊，左为卑。龙标，唐代县名，在今湖南洪江西。李白（701—762），字太白，号青莲居士，唐代诗人，出生于西域，幼时随父迁居绵州昌隆（今四川江油）。\n⑧ 杨花：柳絮。\n⑨ 子规：即杜鹃，又称“布谷鸟”。\n⑩ 龙标：指王昌龄。古代常用官职或任官之地的州县名来称呼一个人。\n⑪ 五溪：今湖南西部、贵州东部五条溪流的合称。\n⑫ 夜郎：唐代夜郎有三处，两个在今贵州桐梓，本诗所说的“夜郎”在今湖南怀化境内。"
+    },
+    {
+      id: "poem-tianjingsha-qiusi",
+      title: "天净沙·秋思",
+      author: "马致远",
+      text: "枯藤老树昏鸦，小桥流水人家，古道西风瘦马。夕阳西下，断肠人在天涯。",
+      notes: "① 选自《全元散曲》（中华书局2018年版）。天净沙，曲牌名。思，思绪。马致远（约1251—1321以后），号东篱，一说字千里，大都（今北京）人，元代戏曲作家、散曲家。\n② 昏鸦：黄昏时将要回巢的乌鸦。\n③ 断肠：形容悲伤到极点。\n④ 天涯：天边，指远离家乡的地方。"
     }
   ],
-  wenyan: [
-    {
-      id: "demo-wenyan-01",
-      title: "陋室铭",
-      author: "刘禹锡",
-      text: "山不在高，有仙则名。水不在深，有龙则灵。斯是陋室，惟吾德馨。苔痕上阶绿，草色入帘青。谈笑有鸿儒，往来无白丁。可以调素琴，阅金经。无丝竹之乱耳，无案牍之劳形。南阳诸葛庐，西蜀子云亭。孔子云：何陋之有？"
-    }
-  ]
+  wenyan: []
 };
 
 const STORAGE_KEY = "junior_chinese_progress_v2";
 const CUSTOM_STORAGE_KEY = "zhongkao_custom_items_v1";
-let progress = loadProgress();
-let customItems = loadCustomItems();
+const RECENT_STORAGE_KEY = "zhongkao_recent_items_v1";
+localStorage.removeItem(STORAGE_KEY);
+localStorage.removeItem(CUSTOM_STORAGE_KEY);
+let progress = {};
+let customItems = [];
+let recentItems = {};
 let currentCategory = null;
 let currentId = null;
 let editingId = null;
@@ -653,7 +851,6 @@ let readingIndex = -1;
 let readingTimer = null;
 let readingToken = 0;
 let loopPlayback = false;
-let resumeTimer = null;
 let loopGapTimer = null;
 const LOOP_GAP_MS = 2000;
 
@@ -666,10 +863,16 @@ const titleList = document.getElementById("titleList");
 const detailTitle = document.getElementById("detailTitle");
 const detailAuthor = document.getElementById("detailAuthor");
 const detailText = document.getElementById("detailText");
+const notesBtn = document.getElementById("notesBtn");
+const notesPage = document.getElementById("notesPage");
+const notesContent = document.getElementById("notesContent");
 const speakBtn = document.getElementById("speakBtn");
+const copyBtn = document.getElementById("copyBtn");
 const knownBtn = document.getElementById("knownBtn");
 const hardBtn = document.getElementById("hardBtn");
 const backBtn = document.getElementById("backBtn");
+const detailBackBtn = document.getElementById("detailBackBtn");
+const listBackBtn = document.getElementById("listBackBtn");
 const addBtn = document.getElementById("addBtn");
 const detailTools = document.getElementById("detailTools");
 const editBtn = document.getElementById("editBtn");
@@ -679,29 +882,25 @@ const formTitle = document.getElementById("formTitle");
 const inputTitle = document.getElementById("inputTitle");
 const inputAuthor = document.getElementById("inputAuthor");
 const inputText = document.getElementById("inputText");
+const inputNotes = document.getElementById("inputNotes");
 const saveBtn = document.getElementById("saveBtn");
 const cancelBtn = document.getElementById("cancelBtn");
-const pasteArea = document.getElementById("pasteArea");
-const parseBtn = document.getElementById("parseBtn");
-const clearPasteBtn = document.getElementById("clearPasteBtn");
-const statTotal = document.getElementById("statTotal");
-const statKnown = document.getElementById("statKnown");
-const statHard = document.getElementById("statHard");
-const homeStats = document.getElementById("homeStats");
-const fullscreenBtn = document.getElementById("fullscreenBtn");
-const fullscreenView = document.getElementById("fullscreenView");
-const fullscreenExitBtn = document.getElementById("fullscreenExitBtn");
+const formBackBtn = document.getElementById("formBackBtn");
+const importBtn = document.getElementById("importBtn");
+const importFile = document.getElementById("importFile");
+const exportBtn = document.getElementById("exportBtn");
 const fullscreenTitle = document.getElementById("fullscreenTitle");
 const fullscreenAuthor = document.getElementById("fullscreenAuthor");
 const fullscreenText = document.getElementById("fullscreenText");
-const fullscreenContent = document.getElementById("fullscreenContent");
+const fullscreenView = document.getElementById("fullscreenView");
+const fullscreenExitBtn = document.getElementById("fullscreenExitBtn");
 const loopBtn = document.getElementById("loopBtn");
 
 function loadCustomItems() {
   try {
     const data = JSON.parse(localStorage.getItem(CUSTOM_STORAGE_KEY));
     return Array.isArray(data) ? data : [];
-  } catch (e) {
+  } catch (error) {
     return [];
   }
 }
@@ -712,9 +911,9 @@ function saveCustomItems() {
 
 function loadProgress() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-  } catch (e) {
-    return {};
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch (error) {
+    progress = {};
   }
 }
 
@@ -722,8 +921,28 @@ function saveProgress() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
 }
 
-function escapeHtml(str) {
-  return String(str)
+function loadRecentItems() {
+  try {
+    recentItems = JSON.parse(localStorage.getItem(RECENT_STORAGE_KEY) || "{}") || {};
+  } catch (error) {
+    recentItems = {};
+  }
+}
+
+function saveRecentItems() {
+  try {
+    localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(recentItems));
+  } catch (error) {}
+}
+
+function markRecentItem(category, id) {
+  if (!category || !id) return;
+  recentItems[category] = id;
+  saveRecentItems();
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -731,47 +950,49 @@ function escapeHtml(str) {
     .replaceAll("'", "&#39;");
 }
 
-function statusText(status) {
-  if (status === "known") return "已背";
-  if (status === "hard") return "不熟";
-  return "未标记";
-}
-
-function showPage(page) {
-  if (page !== "detail") {
-    stopReading();
-    closeFullscreen();
-  }
-  document.body.classList.toggle("detail-mode", page === "detail");
-  homePage.classList.toggle("hidden", page !== "home");
-  listPage.classList.toggle("hidden", page !== "list");
-  detailPage.classList.toggle("hidden", page !== "detail");
-  formPage.classList.toggle("hidden", page !== "form");
-  topbar.classList.toggle("hidden", page === "home");
-  homeStats.classList.toggle("hidden", page !== "home");
-  window.scrollTo({ top: 0 });
-}
-
-function getAllItems() {
-  return [
-    ...(DATA.poem || []),
-    ...(DATA.wenyan || []),
-    ...customItems
-  ];
+function showPage(name) {
+  homePage.classList.toggle("hidden", name !== "home");
+  listPage.classList.toggle("hidden", name !== "list");
+  detailPage.classList.toggle("hidden", name !== "detail");
+  formPage.classList.toggle("hidden", name !== "form");
+  document.body.classList.toggle("home-mode", name === "home");
+  document.body.classList.toggle("list-mode", name === "list");
+  document.body.classList.toggle("detail-mode", name === "detail");
 }
 
 function renderHomeStats() {
-  const all = getAllItems();
-  const known = all.filter(item => progress[item.id] === "known").length;
-  const hard = all.filter(item => progress[item.id] === "hard").length;
-  statTotal.textContent = all.length;
-  statKnown.textContent = known;
-  statHard.textContent = hard;
+  const poemCount = DATA.poem.length;
+  const wenyanCount = DATA.wenyan.length;
+  const customCount = customItems.length;
+  document.getElementById("poemCount").textContent = `${poemCount} 篇`;
+  document.getElementById("wenyanCount").textContent = `${wenyanCount} 篇`;
+  document.getElementById("customCount").textContent = `${customCount} 篇`;
+
+  const known = Object.values(progress).filter(v => v === "known").length;
+  const hard = Object.values(progress).filter(v => v === "hard").length;
+  const total = poemCount + wenyanCount + customCount;
+  const stats = document.getElementById("homeStats");
+  stats.innerHTML = `
+    <div class="empty" style="margin-top:14px;">
+      共 ${total} 篇；已背 ${known} 篇，不熟 ${hard} 篇。
+    </div>
+  `;
 }
 
 function getItems() {
-  if (currentCategory === "custom") return customItems;
-  return DATA[currentCategory] || [];
+  const items = currentCategory === "custom"
+    ? customItems.slice()
+    : (DATA[currentCategory] || []).slice();
+
+  const recentId = recentItems[currentCategory];
+  if (!recentId) return items;
+
+  const recentIndex = items.findIndex(item => item.id === recentId);
+  if (recentIndex <= 0) return items;
+
+  const [recentItem] = items.splice(recentIndex, 1);
+  items.unshift(recentItem);
+  return items;
 }
 
 function getCategoryName(category) {
@@ -788,6 +1009,12 @@ function openCategory(category) {
   showPage("list");
 }
 
+function statusText(status) {
+  if (status === "known") return "已背";
+  if (status === "hard") return "不熟";
+  return "未标记";
+}
+
 function renderTitleList() {
   const items = getItems();
   if (!items.length) {
@@ -802,27 +1029,31 @@ function renderTitleList() {
       : "";
     return `
       <div class="title-item" data-id="${escapeHtml(item.id)}">
-        <button class="title-main" data-action="open" type="button">
-          <span class="name">${escapeHtml(item.title)}</span>
-          <span class="author">${escapeHtml(item.author)}</span>
-        </button>
-        <span class="title-actions">
+        <div class="title-main">
+          <div class="title-inner">
+            <span class="name">${escapeHtml(item.title)}</span>
+            <span class="author">${escapeHtml(item.author || "")}</span>
+          </div>
+        </div>
+        <div class="title-actions ${deleteButton ? "has-delete" : ""}">
           <button class="full-mini" data-action="fullscreen" data-id="${escapeHtml(item.id)}" type="button">展示全文</button>
           <button class="read-mini" data-action="read" data-id="${escapeHtml(item.id)}" type="button">朗读全文</button>
           <span class="status ${status}">${statusText(status)}</span>
-          ${deleteButton}
-        </span>
+          ${deleteButton ? `<span class="delete-slot">${deleteButton}</span>` : ""}
+        </div>
       </div>
     `;
   }).join("");
 }
 
-function splitReadingLines(text) {
+function splitReadingLines(text, splitSentences = true) {
   const rawLines = String(text || "")
     .replace(/\r\n/g, "\n")
     .split(/\n+/)
     .map(line => line.trim())
     .filter(Boolean);
+
+  if (!splitSentences) return rawLines;
 
   const result = [];
   rawLines.forEach(line => {
@@ -834,6 +1065,29 @@ function splitReadingLines(text) {
     parts.map(part => part.trim()).filter(Boolean).forEach(part => result.push(part));
   });
   return result;
+}
+
+function splitNotesBlocks(text) {
+  const clean = String(text || "").replace(/\r\n/g, "\n").trim();
+  if (!clean) return [];
+
+  const marker = /(?:^|\n)\s*[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]/g;
+  const matches = [...clean.matchAll(marker)];
+  if (!matches.length) return [clean];
+
+  const blocks = [];
+  if (matches[0].index > 0) {
+    const head = clean.slice(0, matches[0].index).trim();
+    if (head) blocks.push(head);
+  }
+
+  matches.forEach((match, index) => {
+    const start = match.index;
+    const end = index + 1 < matches.length ? matches[index + 1].index : clean.length;
+    const block = clean.slice(start, end).replace(/\n+/g, " ").trim();
+    if (block) blocks.push(block);
+  });
+  return blocks;
 }
 
 function renderReadingText(item) {
@@ -850,30 +1104,52 @@ function renderReadingText(item) {
   }).join("");
 }
 
+function renderNotesReadingText(notes) {
+  const segments = splitNotesBlocks(notes || "");
+  notesContent.innerHTML = segments.map((seg, index) => {
+    return `<span class="read-line note-block" data-index="${index}">${escapeHtml(seg)}</span>`;
+  }).join("");
+}
+
+function getActiveReadingBox() {
+  return notesPage.classList.contains("hidden") ? detailText : notesPage;
+}
+
 function scrollCurrentLineIntoView(current) {
-  const boxTop = detailText.getBoundingClientRect().top;
-  const currentTop = current.getBoundingClientRect().top;
-  const target = detailText.scrollTop + currentTop - boxTop - detailText.clientHeight / 2 + current.offsetHeight / 2;
-  detailText.scrollTo({ top: target, behavior: "smooth" });
+  const box = getActiveReadingBox();
+  const boxRect = box.getBoundingClientRect();
+  const currentRect = current.getBoundingClientRect();
+  const margin = 28;
+  const currentTop = currentRect.top - boxRect.top;
+  const currentBottom = currentRect.bottom - boxRect.top;
+
+  if (currentTop < margin) {
+    box.scrollBy({ top: currentTop - margin, behavior: "smooth" });
+  } else if (currentBottom > box.clientHeight - margin) {
+    box.scrollBy({
+      top: currentBottom - box.clientHeight + margin,
+      behavior: "smooth"
+    });
+  }
 }
 
 function setActiveLine(index) {
   readingIndex = index;
-  const lines = detailText.querySelectorAll(".read-line");
-  lines.forEach(line => {
-    line.classList.remove("active");
-    line.removeAttribute("style");
-  });
+  const box = getActiveReadingBox();
+  const lines = box.querySelectorAll(".read-line");
+  lines.forEach(line => line.classList.remove("active"));
   const current = lines[index];
   if (current) {
     current.classList.add("active");
-    scrollCurrentLineIntoView(current);
+    requestAnimationFrame(() => scrollCurrentLineIntoView(current));
   }
 }
 
 function clearReadingHighlight() {
   readingIndex = -1;
-  detailText.querySelectorAll(".read-line").forEach(line => line.classList.remove("active"));
+  [detailText, notesPage].forEach(box => {
+    box.querySelectorAll(".read-line").forEach(line => line.classList.remove("active"));
+  });
 }
 
 function stopReading() {
@@ -883,10 +1159,6 @@ function stopReading() {
     readingTimer = null;
   }
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  if (resumeTimer) {
-    clearTimeout(resumeTimer);
-    resumeTimer = null;
-  }
   if (loopGapTimer) {
     clearTimeout(loopGapTimer);
     loopGapTimer = null;
@@ -925,6 +1197,7 @@ function speakSegment(index, token) {
     finishReading(token);
     return;
   }
+
   const seg = readingSegments[index];
   setActiveLine(index);
   const utterance = new SpeechSynthesisUtterance(seg.text);
@@ -932,10 +1205,10 @@ function speakSegment(index, token) {
   utterance.rate = 0.88;
   utterance.pitch = 1;
 
-  let advanced = false;
-  const advance = () => {
-    if (advanced || token !== readingToken) return;
-    advanced = true;
+  let finished = false;
+  const finishSegment = () => {
+    if (finished || token !== readingToken) return;
+    finished = true;
     if (readingTimer) {
       clearTimeout(readingTimer);
       readingTimer = null;
@@ -943,29 +1216,17 @@ function speakSegment(index, token) {
     speakSegment(index + 1, token);
   };
 
-  utterance.onend = advance;
+  utterance.onend = finishSegment;
   utterance.onerror = event => {
     if (event && event.error === "canceled") return;
-    advance();
-  };
-  utterance.onboundary = event => {
-    if (token !== readingToken) return;
-    const currentEl = detailText.querySelector(`[data-index="${index}"]`);
-    if (!currentEl) return;
-    currentEl.classList.add("active");
-    scrollCurrentLineIntoView(currentEl);
+    finishSegment();
   };
 
-  window.speechSynthesis.speak(utterance);
-  readingTimer = setTimeout(advance, estimateDuration(seg.text));
-
-  if ("speechSynthesis" in window) {
-    resumeTimer = setTimeout(() => {
-      if (token !== readingToken || !loopPlayback) return;
-      if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
-        speakSegment(index, token);
-      }
-    }, 1500);
+  if (seg.type === "note") {
+    window.speechSynthesis.speak(utterance);
+  } else {
+    window.speechSynthesis.speak(utterance);
+    readingTimer = setTimeout(finishSegment, estimateDuration(seg.text) + 2500);
   }
 }
 
@@ -1001,10 +1262,19 @@ function openDetail(id, autoRead = false) {
   updateLoopButton();
   closeFullscreen();
   currentId = id;
-  topbarTitle.textContent = item.title;
+  markRecentItem(currentCategory, id);
+  topbarTitle.textContent = getCategoryName(currentCategory);
   detailTitle.textContent = item.title;
   detailAuthor.textContent = item.author || "";
+  const notes = (item.notes || "").trim();
+  notesBtn.classList.remove("hidden", "active");
+  notesBtn.classList.toggle("disabled", !notes);
+  notesBtn.disabled = !notes;
+  notesBtn.textContent = "注解";
+  notesPage.classList.add("hidden");
+  notesContent.textContent = notes;
   renderReadingText(item);
+  renderNotesReadingText(notes);
   detailTools.classList.toggle("hidden", currentCategory !== "custom");
   updateDetailButtons();
   showPage("detail");
@@ -1019,6 +1289,41 @@ function updateDetailButtons() {
   hardBtn.classList.toggle("active", status === "hard");
 }
 
+async function copyCurrentArticle() {
+  const item = getItems().find(x => x.id === currentId);
+  if (!item) return;
+  const text = [
+    item.title,
+    item.author || "",
+    "",
+    item.text || ""
+  ].filter(Boolean).join("\n");
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      textarea.style.top = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      if (!ok) throw new Error("copy failed");
+    }
+    copyBtn.textContent = "已复制";
+    setTimeout(() => {
+      copyBtn.textContent = "复制全文";
+    }, 1500);
+  } catch (error) {
+    alert("复制失败，请长按正文手动选择复制。");
+  }
+}
+
 function startReading(loop = false) {
   const item = getItems().find(x => x.id === currentId);
   if (!item) return;
@@ -1026,6 +1331,26 @@ function startReading(loop = false) {
     alert("当前浏览器不支持语音朗读。");
     return;
   }
+
+  const showingNotes = !notesPage.classList.contains("hidden");
+  const sourceText = showingNotes ? (item.notes || "") : item.text;
+  const bodySegments = showingNotes
+    ? splitNotesBlocks(sourceText)
+    : splitReadingLines(sourceText, true);
+  if (!bodySegments.length) {
+    alert(showingNotes ? "这篇还没有注解。" : "这篇还没有正文。");
+    return;
+  }
+
+  if (showingNotes) {
+    readingSegments = bodySegments.map(text => ({ text, type: "note" }));
+  } else {
+    readingSegments = [];
+    if (item.title) readingSegments.push({ text: item.title, type: "title" });
+    if (item.author) readingSegments.push({ text: item.author, type: "author" });
+    bodySegments.forEach(text => readingSegments.push({ text, type: "body" }));
+  }
+  clearReadingHighlight();
 
   readingToken += 1;
   if (readingTimer) {
@@ -1035,10 +1360,6 @@ function startReading(loop = false) {
   if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
-  if (resumeTimer) {
-    clearTimeout(resumeTimer);
-    resumeTimer = null;
-  }
 
   loopPlayback = loop;
   updateLoopButton();
@@ -1046,8 +1367,11 @@ function startReading(loop = false) {
   speakBtn.textContent = "停止";
 
   setTimeout(() => {
-    if (token === readingToken) speakSegment(0, token);
-  }, 80);
+    if (token === readingToken) {
+      setActiveLine(0);
+      speakSegment(0, token);
+    }
+  }, 120);
 }
 
 function speakCurrent() {
@@ -1089,19 +1413,45 @@ titleList.addEventListener("click", e => {
 });
 
 speakBtn.addEventListener("click", speakCurrent);
+notesBtn.addEventListener("click", () => {
+  if (notesBtn.disabled) return;
+
+  const showingNotes = !notesPage.classList.contains("hidden");
+  stopReading();
+
+  if (showingNotes) {
+    notesPage.classList.add("hidden");
+    detailText.classList.remove("hidden");
+    notesBtn.textContent = "注解";
+    notesBtn.classList.remove("active");
+  } else {
+    detailText.classList.add("hidden");
+    notesPage.classList.remove("hidden");
+    notesBtn.textContent = "返回";
+    notesBtn.classList.add("active");
+    notesPage.scrollTop = 0;
+  }
+});
+
+copyBtn.addEventListener("click", copyCurrentArticle);
 fullscreenBtn.addEventListener("click", () => openFullscreen(currentId));
 fullscreenExitBtn.addEventListener("click", closeFullscreen);
-
-loopBtn.addEventListener("click", () => {
-  if (loopPlayback) {
-    loopPlayback = false;
-    updateLoopButton();
-    return;
-  }
-  startReading(true);
+detailBackBtn.addEventListener("click", () => {
+  stopReading();
+  showPage("list");
+  renderTitleList();
+});
+listBackBtn.addEventListener("click", () => {
+  showPage("home");
+  renderHomeStats();
+});
+bottomListBackBtn.addEventListener("click", () => {
+  showPage("home");
+  renderHomeStats();
 });
 
 knownBtn.addEventListener("click", () => {
+  if (!currentId) return;
   if (progress[currentId] === "known") delete progress[currentId];
   else progress[currentId] = "known";
   saveProgress();
@@ -1110,6 +1460,7 @@ knownBtn.addEventListener("click", () => {
 });
 
 hardBtn.addEventListener("click", () => {
+  if (!currentId) return;
   if (progress[currentId] === "hard") delete progress[currentId];
   else progress[currentId] = "hard";
   saveProgress();
@@ -1117,71 +1468,20 @@ hardBtn.addEventListener("click", () => {
   renderHomeStats();
 });
 
-function parsePastedText(raw) {
-  const lines = raw
-    .replace(/\r\n/g, "\n")
-    .split("\n")
-    .map(line => line.trim())
-    .filter(Boolean);
+loopBtn.addEventListener("click", () => {
+  loopPlayback = !loopPlayback;
+  updateLoopButton();
+  if (loopPlayback && readingIndex < 0) startReading(true);
+});
 
-  if (!lines.length) return null;
-
-  let title = "";
-  let author = "";
-  let bodyStart = 0;
-
-  const first = lines[0];
-
-  // 作文、古诗文、素材统一规则：第一行默认就是标题。
-  // 即使第一行里有逗号、句号、冒号，也不再因此漏掉标题。
-  title = first
-    .replace(/^第[一二三四五六七八九十百0-9]+[篇课章节]\s*/, "")
-    .replace(/^[0-9]{1,3}[.、）)]\s*/, "")
-    .replace(/^[《【\[]+/, "")
-    .replace(/[》】\]]+$/, "")
-    .trim();
-  bodyStart = 1;
-
-  // 只有第二行明显是作者、朝代、出处时，才识别为作者/出处。
-  if (bodyStart < lines.length) {
-    const second = lines[bodyStart];
-    const authorPattern = /^(?:[（(][^）)]{1,30}[）)]|作者[:：]|出处[:：]|选自[:：]|来源[:：]|[^，。！？；：\n]{1,20}(?:著|撰|作|写|编|选|整理|朝代))/;
-    const dynastyPattern = /^(?:唐|宋|元|明|清|汉|魏晋|南北朝|先秦|现代|当代)\s*[·・]?\s*[^，。！？；：\n]{1,20}$/;
-    const shortNamePattern = /^[\u4e00-\u9fa5·・]{2,12}$/;
-    const looksLikeAuthor = authorPattern.test(second) || dynastyPattern.test(second) || shortNamePattern.test(second);
-    // 作文第一句即使较短，也不能误判成作者；只有明确的作者/朝代格式，或首行标题本身像古诗文时，才识别第二行。
-    const looksLikePoemTitle = /^[《【\[]?[^《》【】\[\]\n]{2,20}[》】\]]?$/.test(first) && !/[，。！？；：、]/.test(first);
-    if (second.length <= 40 && !/[。！？；]/.test(second) && looksLikeAuthor && (looksLikePoemTitle || authorPattern.test(second) || dynastyPattern.test(second))) {
-      author = second
-        .replace(/^作者[:：]\s*/, "")
-        .replace(/^出处[:：]\s*/, "")
-        .replace(/^选自[:：]\s*/, "")
-        .replace(/^来源[:：]\s*/, "")
-        .trim();
-      bodyStart += 1;
-    }
-  }
-
-  let body = lines.slice(bodyStart).join("\n");
-
-  // 如果正文为空，说明只有一行；此时把整段作为正文，标题仍保留第一行。
-  if (!body) body = raw.trim();
-
-  return {
-    title: title || "未命名内容",
-    author,
-    text: body
-  };
-}
-
-function openForm(id) {
-  editingId = id || null;
+function openForm(id = null) {
+  editingId = id;
   const item = id ? customItems.find(x => x.id === id) : null;
-  formTitle.textContent = item ? "编辑内容" : "手动添加内容";
-  inputTitle.value = item ? item.title : "";
-  inputAuthor.value = item ? (item.author || "") : "";
-  inputText.value = item ? item.text : "";
-  pasteArea.value = "";
+  formTitle.textContent = item ? "编辑篇目" : "新增篇目";
+  inputTitle.value = item?.title || "";
+  inputAuthor.value = item?.author || "";
+  inputText.value = item?.text || "";
+  inputNotes.value = item?.notes || "";
   showPage("form");
 }
 
@@ -1189,14 +1489,9 @@ function saveForm() {
   const title = inputTitle.value.trim();
   const author = inputAuthor.value.trim();
   const text = inputText.value.trim();
-  if (!title) {
-    alert("请填写标题。");
-    inputTitle.focus();
-    return;
-  }
-  if (!text) {
-    alert("请填写正文。");
-    inputText.focus();
+  const notes = inputNotes.value.trim();
+  if (!title || !text) {
+    alert("标题和正文必须填写。");
     return;
   }
 
@@ -1206,83 +1501,213 @@ function saveForm() {
       item.title = title;
       item.author = author;
       item.text = text;
+      item.notes = notes;
     }
   } else {
     customItems.push({
-      id: "custom-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      id: "custom-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
       title,
       author,
-      text
+      text,
+      notes
     });
   }
   saveCustomItems();
-  renderTitleList();
   renderHomeStats();
+  renderTitleList();
   showPage("list");
 }
 
 function deleteCustomItem(id) {
-  const item = customItems.find(x => x.id === id);
-  if (!item) return;
-  if (!confirm(`确定删除“${item.title}”吗？`)) return;
+  if (!confirm("确定删除这篇手动录入内容吗？")) return;
   customItems = customItems.filter(x => x.id !== id);
   delete progress[id];
   saveCustomItems();
   saveProgress();
-  renderTitleList();
   renderHomeStats();
+  renderTitleList();
 }
 
-function deleteCurrent() {
-  if (currentCategory !== "custom" || !currentId) return;
-  deleteCustomItem(currentId);
-  showPage("list");
-}
-
-addBtn.addEventListener("click", () => openForm(null));
-editBtn.addEventListener("click", () => openForm(currentId));
-deleteBtn.addEventListener("click", deleteCurrent);
+addBtn.addEventListener("click", () => openForm());
 saveBtn.addEventListener("click", saveForm);
-parseBtn.addEventListener("click", () => {
-  const raw = pasteArea.value.trim();
-  if (!raw) {
-    alert("请先把内容粘贴到上方框里。");
-    return;
-  }
-  const parsed = parsePastedText(raw);
-  if (!parsed) return;
-  inputTitle.value = parsed.title;
-  inputAuthor.value = parsed.author;
-  inputText.value = parsed.text;
-  alert("已自动识别，请检查标题、作者和正文。");
-});
-clearPasteBtn.addEventListener("click", () => {
-  pasteArea.value = "";
-});
-cancelBtn.addEventListener("click", () => {
-  if (editingId) {
-    openDetail(editingId);
-  } else {
-    renderTitleList();
-    showPage("list");
-  }
-});
+cancelBtn.addEventListener("click", () => showPage("list"));
+formBackBtn.addEventListener("click", () => showPage("list"));
 
-backBtn.addEventListener("click", () => {
-  if (!formPage.classList.contains("hidden")) {
-    if (editingId) openDetail(editingId);
-    else {
-      renderTitleList();
-      showPage("list");
+function parsePastedText(raw) {
+  const text = raw.replace(/^\uFEFF/, "");
+  const blocks = text.split(/\n\s*\n+/).map(block => block.trim()).filter(Boolean);
+  const items = [];
+  let currentCategory = "custom";
+
+  blocks.forEach(block => {
+    const lines = block.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    if (!lines.length) return;
+
+    const first = lines[0];
+    if (/^[一二三四五六七八九十]+、古诗类/.test(first)) {
+      currentCategory = "poem";
+      return;
     }
-  } else if (!detailPage.classList.contains("hidden")) {
-    renderTitleList();
-    showPage("list");
-  } else if (!listPage.classList.contains("hidden")) {
-    showPage("home");
-  }
-});
+    if (/^[一二三四五六七八九十]+、文言文类/.test(first)) {
+      currentCategory = "wenyan";
+      return;
+    }
+    if (/^[一二三四五六七八九十]+、手动录入/.test(first)) {
+      currentCategory = "custom";
+      return;
+    }
+    if (/^篇目数量[：:]/.test(first)) return;
 
+    let title = "";
+    let author = "";
+    let body = "";
+    let notes = "";
+    let section = "title";
+
+    for (const line of lines) {
+      if (/^标题[：:]/.test(line)) {
+        title = line.replace(/^标题[：:]\s*/, "").replace(/^\d+\.\s*/, "");
+        section = "author";
+      } else if (/^作者\/出处[：:]/.test(line)) {
+        author = line.replace(/^作者\/出处[：:]\s*/, "");
+        section = "body";
+      } else if (/^正文[：:]/.test(line)) {
+        section = "body";
+        const rest = line.replace(/^正文[：:]\s*/, "");
+        if (rest) body += (body ? "\n" : "") + rest;
+      } else if (/^注解[：:]/.test(line)) {
+        section = "notes";
+        const rest = line.replace(/^注解[：:]\s*/, "");
+        if (rest) notes += (notes ? "\n" : "") + rest;
+      } else if (/^背诵状态[：:]/.test(line)) {
+        continue;
+      } else if (section === "notes") {
+        notes += "\n" + line;
+      } else if (section === "body") {
+        body += (body ? "\n" : "") + line;
+      } else if (section === "author") {
+        author += (author ? " " : "") + line;
+      } else {
+        title += (title ? " " : "") + line;
+      }
+    }
+
+    if (title && body) {
+      items.push({
+        category: currentCategory,
+        title,
+        author,
+        text: body,
+        notes
+      });
+    }
+  });
+
+  return items;
+}
+
+function importFromFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const parsed = parsePastedText(String(reader.result || ""));
+    if (!parsed.length) {
+      alert("没有识别到可导入的篇目。请检查 TXT 格式，至少包含标题和正文。");
+      return;
+    }
+
+    const counts = { poem: 0, wenyan: 0, custom: 0 };
+    parsed.forEach(item => {
+      const target = item.category === "poem" || item.category === "wenyan" ? item.category : "custom";
+      const record = {
+        id: "import-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+        title: item.title,
+        author: item.author,
+        text: item.text,
+        notes: item.notes || ""
+      };
+      if (target === "poem") DATA.poem.push(record);
+      else if (target === "wenyan") DATA.wenyan.push(record);
+      else customItems.push(record);
+      counts[target]++;
+    });
+
+    saveCustomItems();
+    renderHomeStats();
+    renderTitleList();
+    alert(`导入完成：古诗 ${counts.poem} 篇，文言文 ${counts.wenyan} 篇，手动录入 ${counts.custom} 篇。`);
+  };
+  reader.onerror = () => alert("文件读取失败，请重新选择 TXT 文件。");
+  reader.readAsText(file, "UTF-8");
+}
+
+function exportAllData() {
+  const lines = [];
+  lines.push("一、古诗类");
+  lines.push(`篇目数量：${DATA.poem.length}`);
+  DATA.poem.forEach((item, index) => {
+    lines.push("");
+    lines.push(`${index + 1}. 标题：${item.title}`);
+    lines.push(`作者/出处：${item.author || ""}`);
+    lines.push("正文：");
+    lines.push(item.text);
+    if (item.notes) {
+      lines.push("注解：");
+      lines.push(item.notes);
+    }
+  });
+
+  lines.push("");
+  lines.push("二、文言文类");
+  lines.push(`篇目数量：${DATA.wenyan.length}`);
+  DATA.wenyan.forEach((item, index) => {
+    lines.push("");
+    lines.push(`${index + 1}. 标题：${item.title}`);
+    lines.push(`作者/出处：${item.author || ""}`);
+    lines.push("正文：");
+    lines.push(item.text);
+    if (item.notes) {
+      lines.push("注解：");
+      lines.push(item.notes);
+    }
+  });
+
+  lines.push("");
+  lines.push("三、手动录入");
+  lines.push(`篇目数量：${customItems.length}`);
+  customItems.forEach((item, index) => {
+    lines.push("");
+    lines.push(`${index + 1}. 标题：${item.title}`);
+    lines.push(`作者/出处：${item.author || ""}`);
+    lines.push("正文：");
+    lines.push(item.text);
+    if (item.notes) {
+      lines.push("注解：");
+      lines.push(item.notes);
+    }
+  });
+
+  const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "中考语文背诵卡数据.txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+importBtn.addEventListener("click", () => importFile.click());
+importFile.addEventListener("change", event => {
+  const file = event.target.files && event.target.files[0];
+  if (file) importFromFile(file);
+  event.target.value = "";
+});
+exportBtn.addEventListener("click", exportAllData);
+
+loadCustomItems();
+loadProgress();
+loadRecentItems();
 renderHomeStats();
 showPage("home");
 </script>
