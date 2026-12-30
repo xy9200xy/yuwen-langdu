@@ -290,6 +290,38 @@
     font-size: 15px;
     font-weight: 800;
   }
+  .voice-settings {
+    margin-top: 14px;
+    padding: 14px;
+    border: 1.5px solid #8fcbe8;
+    border-radius: 18px;
+    background: var(--card);
+    box-shadow: 10px 10px 24px rgba(31, 112, 158, 0.18), -3px -3px 9px rgba(255, 255, 255, 0.8);
+  }
+  .voice-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .voice-select {
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #f7fcff;
+    color: var(--ink);
+    padding: 10px 12px;
+    font-size: 15px;
+    outline: none;
+  }
+  .voice-hint {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
   .import-btn {
     background: #eef9ff;
     color: #1677b8;
@@ -791,6 +823,15 @@
         <div class="arrow">›</div>
       </div>
 
+      <div class="category-card" data-category="other">
+        <div class="category-icon">他</div>
+        <div class="category-main">
+          <p class="category-name">其他</p>
+          <p class="category-desc">其他分类内容</p>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+
       <div class="category-card" data-category="custom">
         <div class="category-icon">录</div>
         <div class="category-main">
@@ -805,6 +846,14 @@
       <button class="import-btn" id="importBtn" type="button">导入 TXT 数据</button>
       <button class="export-btn" id="exportBtn" type="button">导出全部数据</button>
       <input class="hidden" id="importFile" type="file" accept=".txt,text/plain">
+    </div>
+
+    <div class="voice-settings">
+      <label class="voice-label" for="voiceSelect">朗读声音</label>
+      <select class="voice-select" id="voiceSelect" aria-label="选择朗读声音">
+        <option value="">默认中文声音</option>
+      </select>
+      <p class="voice-hint">只显示当前手机已经安装的中文声音；选择后会保存在本浏览器。</p>
     </div>
   </section>
 
@@ -898,6 +947,7 @@
     text：正文，换行直接回车即可
 */
 const DATA = {
+  other: [],
   poem: [
     {
       id: "poem-guancanghai",
@@ -928,12 +978,14 @@ const DATA = {
       notes: "① 选自《全元散曲》（中华书局2018年版）。天净沙，曲牌名。思，思绪。马致远（约1251—1321以后），号东篱，一说字千里，大都（今北京）人，元代戏曲作家、散曲家。\n② 昏鸦：黄昏时将要回巢的乌鸦。\n③ 断肠：形容悲伤到极点。\n④ 天涯：天边，指远离家乡的地方。"
     }
   ],
-  wenyan: []
+  wenyan: [],
+  other: []
 };
 
 const STORAGE_KEY = "junior_chinese_progress_v2";
 const CUSTOM_STORAGE_KEY = "zhongkao_custom_items_v1";
 const RECENT_STORAGE_KEY = "zhongkao_recent_items_v1";
+const VOICE_STORAGE_KEY = "zhongkao_selected_voice_v1";
 localStorage.removeItem(STORAGE_KEY);
 localStorage.removeItem(CUSTOM_STORAGE_KEY);
 let progress = {};
@@ -999,6 +1051,66 @@ const fullscreenAuthor = document.getElementById("fullscreenAuthor");
 const fullscreenText = document.getElementById("fullscreenText");
 const fullscreenContent = document.getElementById("fullscreenContent");
 const loopBtn = document.getElementById("loopBtn");
+const voiceSelect = document.getElementById("voiceSelect");
+
+function getSelectedVoiceURI() {
+  try {
+    return localStorage.getItem(VOICE_STORAGE_KEY) || "";
+  } catch (error) {
+    return "";
+  }
+}
+
+function saveSelectedVoiceURI(voiceURI) {
+  try {
+    if (voiceURI) localStorage.setItem(VOICE_STORAGE_KEY, voiceURI);
+    else localStorage.removeItem(VOICE_STORAGE_KEY);
+  } catch (error) {
+    // 本地存储不可用时，本次朗读仍可使用默认声音。
+  }
+}
+
+function getChineseVoices() {
+  if (!("speechSynthesis" in window)) return [];
+  return window.speechSynthesis.getVoices().filter(voice =>
+    /zh|Chinese|Mandarin/i.test(voice.lang + " " + voice.name)
+  );
+}
+
+function renderVoiceOptions() {
+  if (!("speechSynthesis" in window)) {
+    voiceSelect.innerHTML = '<option value="">当前浏览器不支持语音</option>';
+    voiceSelect.disabled = true;
+    return;
+  }
+
+  const voices = getChineseVoices();
+  const selectedURI = getSelectedVoiceURI();
+  const current = voices.find(voice => voice.voiceURI === selectedURI);
+
+  voiceSelect.innerHTML = '<option value="">默认中文声音</option>' + voices.map(voice => {
+    const label = `${voice.name}（${voice.lang}${voice.localService ? "·本地" : "·在线"}）`;
+    return `<option value="${escapeHtml(voice.voiceURI)}">${escapeHtml(label)}</option>`;
+  }).join("");
+
+  if (current) voiceSelect.value = current.voiceURI;
+}
+
+function getSelectedVoice() {
+  const selectedURI = getSelectedVoiceURI();
+  if (!selectedURI) return null;
+  return getChineseVoices().find(voice => voice.voiceURI === selectedURI) || null;
+}
+
+voiceSelect.addEventListener("change", () => {
+  saveSelectedVoiceURI(voiceSelect.value);
+  if (readingIndex >= 0) stopReading();
+});
+
+if ("speechSynthesis" in window) {
+  renderVoiceOptions();
+  window.speechSynthesis.onvoiceschanged = renderVoiceOptions;
+}
 
 function loadCustomItems() {
   try {
@@ -1061,6 +1173,7 @@ function getAllItems() {
   return [
     ...(DATA.poem || []),
     ...(DATA.wenyan || []),
+    ...(DATA.other || []),
     ...customItems
   ];
 }
@@ -1115,6 +1228,7 @@ function getItems() {
 function getCategoryName(category) {
   if (category === "poem") return "古诗类";
   if (category === "wenyan") return "文言文类";
+  if (category === "other") return "其他";
   return "手动录入";
 }
 
@@ -1314,10 +1428,12 @@ function speakSegment(index, token) {
   setActiveLine(index);
   const utterance = new SpeechSynthesisUtterance(seg.text);
   utterance.lang = "zh-CN";
-  const chineseVoice = window.speechSynthesis.getVoices()
-    .find(voice => /zh-CN/i.test(voice.lang))
+  const selectedVoice = getSelectedVoice();
+  const chineseVoice = selectedVoice
     || window.speechSynthesis.getVoices()
-    .find(voice => /zh|Chinese|Mandarin/i.test(voice.lang + " " + voice.name));
+      .find(voice => /zh-CN/i.test(voice.lang))
+    || window.speechSynthesis.getVoices()
+      .find(voice => /zh|Chinese|Mandarin/i.test(voice.lang + " " + voice.name));
   if (chineseVoice) utterance.voice = chineseVoice;
   utterance.rate = 0.88;
   utterance.pitch = 1;
@@ -1795,7 +1911,8 @@ function buildTextExport() {
   const sections = [
     { name: "一、古诗类", items: DATA.poem || [] },
     { name: "二、文言文类", items: DATA.wenyan || [] },
-    { name: "三、手动录入", items: customItems }
+    { name: "三、其他", items: DATA.other || [] },
+    { name: "四、手动录入", items: customItems }
   ];
 
   sections.forEach(section => {
@@ -1870,6 +1987,10 @@ function parseImportText(raw) {
       currentCategory = "wenyan";
       return;
     }
+    if (/^[一二三四五六七八九十]+、其他/.test(first)) {
+      currentCategory = "other";
+      return;
+    }
     if (/^[一二三四五六七八九十]+、手动录入/.test(first)) {
       currentCategory = "custom";
       return;
@@ -1933,9 +2054,9 @@ function importFromFile(file) {
       return;
     }
 
-    const counts = { poem: 0, wenyan: 0, custom: 0 };
+    const counts = { poem: 0, wenyan: 0, other: 0, custom: 0 };
     parsed.forEach(item => {
-      const target = item.category === "poem" || item.category === "wenyan" ? item.category : "custom";
+      const target = ["poem", "wenyan", "other"].includes(item.category) ? item.category : "custom";
       const record = {
         id: "import-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
         title: item.title,
@@ -1945,6 +2066,7 @@ function importFromFile(file) {
       };
       if (target === "poem") DATA.poem.push(record);
       else if (target === "wenyan") DATA.wenyan.push(record);
+      else if (target === "other") DATA.other.push(record);
       else customItems.push(record);
       counts[target]++;
     });
@@ -1952,7 +2074,7 @@ function importFromFile(file) {
     saveCustomItems();
     renderHomeStats();
     renderTitleList();
-    alert(`导入完成：古诗 ${counts.poem} 篇，文言文 ${counts.wenyan} 篇，手动录入 ${counts.custom} 篇。`);
+    alert(`导入完成：古诗 ${counts.poem} 篇，文言文 ${counts.wenyan} 篇，其他 ${counts.other} 篇，手动录入 ${counts.custom} 篇。`);
   };
   reader.onerror = () => alert("文件读取失败，请重新选择 TXT 文件。");
   reader.readAsText(file, "UTF-8");
@@ -1972,9 +2094,7 @@ renderHomeStats();
 showPage("home");
 
 if ("speechSynthesis" in window) {
-  window.speechSynthesis.onvoiceschanged = () => {
-    // 语音列表异步加载完成后，下一次朗读会自动选择中文声音。
-  };
+  window.speechSynthesis.onvoiceschanged = renderVoiceOptions;
 }
 </script>
 <div data-html-page-server-download-watermark="true" aria-label="Doubao AI" style="position:fixed!important;right:12px!important;bottom:12px!important;z-index:2147483647!important;pointer-events:none!important;user-select:none!important;display:block!important;margin:0!important;padding:0!important;line-height:0!important;"><svg width="60" height="14" viewBox="0 0 60 14" fill="none" xmlns="http://www.w3.org/2000/svg">
