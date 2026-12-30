@@ -30,20 +30,20 @@
     line-height: 1.7;
   }
   .app { max-width: 760px; margin: 0 auto; padding: 18px 14px 42px; }
+  body.home-mode {
+    overflow-y: auto;
+  }
   body.home-mode .app {
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
+    min-height: auto;
+    display: block;
     padding-bottom: 24px;
   }
   body.home-mode #homePage {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
+    display: block;
   }
   body.home-mode .home-tools {
-    margin-top: auto;
-    padding-top: 24px;
+    margin-top: 14px;
+    padding-top: 0;
   }
   body.detail-mode,
   body.list-mode { overflow: hidden; }
@@ -352,6 +352,8 @@
     align-items: baseline;
     gap: 10px;
     flex-wrap: wrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
   .title-main .title-inner {
     width: 100%;
@@ -668,6 +670,25 @@
     margin: 16px 4px 0;
   }
   .hidden { display: none !important; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 16px 0 4px;
+    flex: 0 0 auto;
+  }
+  .stat {
+    background: var(--card);
+    border: 1.5px solid #8fcbe8;
+    border-radius: 14px;
+    padding: 10px 8px;
+    text-align: center;
+    box-shadow: 8px 8px 18px rgba(31, 112, 158, 0.24), -3px -3px 9px rgba(255, 255, 255, 0.8);
+  }
+  .stat b { display: block; font-size: 22px; color: var(--primary); }
+  .stat span { font-size: 12px; color: var(--muted); }
+  .stat.known b { color: var(--green); }
+  .stat.hard b { color: var(--red); }
   @media (max-width: 480px) {
     .app { padding: 14px 10px 32px; }
     .detail-title { font-size: 22px; }
@@ -676,12 +697,23 @@
   }
 </style>
 </head>
-<body class="home-mode">
+<body>
 <div class="app">
   <header>
     <h1>中考语文背诵卡</h1>
-    <p class="sub">古诗、文言文、手动录入，支持注解、朗读、标记和导入导出。</p>
+    <p class="sub">先选分类，再选篇目，点击标题查看正文并朗读</p>
   </header>
+
+  <section class="stats" id="homeStats">
+    <div class="stat"><b id="statTotal">0</b><span>总篇目</span></div>
+    <div class="stat known"><b id="statKnown">0</b><span>已背诵</span></div>
+    <div class="stat hard"><b id="statHard">0</b><span>待巩固</span></div>
+  </section>
+
+  <div class="topbar hidden" id="topbar">
+    <div class="topbar-title" id="topbarTitle"></div>
+    <button class="back" id="backBtn">返回</button>
+  </div>
 
   <section id="homePage">
     <div class="category-grid">
@@ -689,23 +721,25 @@
         <div class="category-icon">诗</div>
         <div class="category-main">
           <p class="category-name">古诗类</p>
-          <p class="category-desc" id="poemCount">0 篇</p>
+          <p class="category-desc">诗词、曲、乐府等背诵篇目</p>
         </div>
         <div class="arrow">›</div>
       </div>
+
       <div class="category-card" data-category="wenyan">
         <div class="category-icon">文</div>
         <div class="category-main">
           <p class="category-name">文言文类</p>
-          <p class="category-desc" id="wenyanCount">0 篇</p>
+          <p class="category-desc">古文、议论文、记、序等背诵篇目</p>
         </div>
         <div class="arrow">›</div>
       </div>
+
       <div class="category-card" data-category="custom">
         <div class="category-icon">录</div>
         <div class="category-main">
           <p class="category-name">手动录入</p>
-          <p class="category-desc" id="customCount">0 篇</p>
+          <p class="category-desc">自己添加的篇目</p>
         </div>
         <div class="arrow">›</div>
       </div>
@@ -716,8 +750,6 @@
       <button class="export-btn" id="exportBtn" type="button">导出全部数据</button>
       <input type="file" id="importFile" accept=".txt,text/plain" class="hidden">
     </div>
-
-    <div id="homeStats"></div>
   </section>
 
   <section id="listPage" class="hidden">
@@ -895,6 +927,9 @@ const fullscreenText = document.getElementById("fullscreenText");
 const fullscreenView = document.getElementById("fullscreenView");
 const fullscreenExitBtn = document.getElementById("fullscreenExitBtn");
 const loopBtn = document.getElementById("loopBtn");
+const statTotal = document.getElementById("statTotal");
+const statKnown = document.getElementById("statKnown");
+const statHard = document.getElementById("statHard");
 
 function loadCustomItems() {
   try {
@@ -958,25 +993,25 @@ function showPage(name) {
   document.body.classList.toggle("home-mode", name === "home");
   document.body.classList.toggle("list-mode", name === "list");
   document.body.classList.toggle("detail-mode", name === "detail");
+  topbar.classList.toggle("hidden", name === "home");
+  window.scrollTo({ top: 0 });
+}
+
+function getAllItems() {
+  return [
+    ...(DATA.poem || []),
+    ...(DATA.wenyan || []),
+    ...customItems
+  ];
 }
 
 function renderHomeStats() {
-  const poemCount = DATA.poem.length;
-  const wenyanCount = DATA.wenyan.length;
-  const customCount = customItems.length;
-  document.getElementById("poemCount").textContent = `${poemCount} 篇`;
-  document.getElementById("wenyanCount").textContent = `${wenyanCount} 篇`;
-  document.getElementById("customCount").textContent = `${customCount} 篇`;
-
-  const known = Object.values(progress).filter(v => v === "known").length;
-  const hard = Object.values(progress).filter(v => v === "hard").length;
-  const total = poemCount + wenyanCount + customCount;
-  const stats = document.getElementById("homeStats");
-  stats.innerHTML = `
-    <div class="empty" style="margin-top:14px;">
-      共 ${total} 篇；已背 ${known} 篇，不熟 ${hard} 篇。
-    </div>
-  `;
+  const all = getAllItems();
+  const known = all.filter(item => progress[item.id] === "known").length;
+  const hard = all.filter(item => progress[item.id] === "hard").length;
+  statTotal.textContent = all.length;
+  statKnown.textContent = known;
+  statHard.textContent = hard;
 }
 
 function getItems() {
@@ -1028,19 +1063,19 @@ function renderTitleList() {
       ? `<button class="delete-mini" data-action="delete" data-id="${escapeHtml(item.id)}" type="button">删除</button>`
       : "";
     return `
-      <div class="title-item" data-id="${escapeHtml(item.id)}">
-        <button class="title-main" data-action="open" type="button">
+      <div class="title-item" data-id="${escapeHtml(item.id)}" role="button" tabindex="0">
+        <div class="title-main" data-action="open">
           <span class="title-inner">
             <span class="name">${escapeHtml(item.title)}</span>
             <span class="author">${escapeHtml(item.author || "")}</span>
           </span>
-        </button>
-        <div class="title-actions ${deleteButton ? "has-delete" : ""}">
+        </div>
+        <span class="title-actions ${deleteButton ? "has-delete" : ""}">
           <button class="full-mini" data-action="fullscreen" data-id="${escapeHtml(item.id)}" type="button">展示全文</button>
           <button class="read-mini" data-action="read" data-id="${escapeHtml(item.id)}" type="button">朗读全文</button>
           <span class="status ${status}">${statusText(status)}</span>
           ${deleteButton ? `<span class="delete-slot">${deleteButton}</span>` : ""}
-        </div>
+        </span>
       </div>
     `;
   }).join("");
@@ -1416,8 +1451,17 @@ titleList.addEventListener("click", e => {
 
   const item = e.target.closest(".title-item");
   if (item) {
+    e.preventDefault();
     openDetail(item.dataset.id);
   }
+});
+
+titleList.addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const item = e.target.closest(".title-item");
+  if (!item) return;
+  e.preventDefault();
+  openDetail(item.dataset.id);
 });
 
 speakBtn.addEventListener("click", speakCurrent);
