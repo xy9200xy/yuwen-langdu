@@ -1,860 +1,1290 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
-  <title>语文背诵朗读卡 · 最终版</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', sans-serif;
-      background-color: #f8f7f4;
-      color: #1f332a;
-      line-height: 1.6;
-      padding: 12px 12px 40px;
-      min-height: 100vh;
-      font-size: 18px;
-      -webkit-tap-highlight-color: transparent;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>中考语文背诵卡</title>
+<style>
+  :root {
+    --bg: #eef8ff;
+    --card: #ffffff;
+    --ink: #17324d;
+    --muted: #5f7890;
+    --line: #d7ebf8;
+    --primary: #087fc4;
+    --primary-soft: #d9f1ff;
+    --green: #12a86b;
+    --green-soft: #dff9ec;
+    --orange: #f08a24;
+    --orange-soft: #fff0d9;
+    --red: #e52323;
+    --red-soft: #ffe8e8;
+    --shadow: 0 12px 30px rgba(20, 103, 158, .13);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.7;
+  }
+  .app { max-width: 760px; margin: 0 auto; padding: 18px 14px 42px; }
+  body.detail-mode { overflow: hidden; }
+  body.detail-mode .app {
+    height: 100dvh;
+    max-width: 760px;
+    padding: 0 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  body.detail-mode header,
+  body.detail-mode #homeStats,
+  body.detail-mode #homePage,
+  body.detail-mode #listPage,
+  body.detail-mode #formPage,
+  body.detail-mode .note { display: none !important; }
+  body.fullscreen-mode { overflow: hidden; }
+  body.fullscreen-mode .app {
+    height: 100dvh;
+    max-width: none;
+    padding: 0;
+    display: block;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  body.fullscreen-mode header,
+  body.fullscreen-mode #homeStats,
+  body.fullscreen-mode #homePage,
+  body.fullscreen-mode #listPage,
+  body.fullscreen-mode #formPage,
+  body.fullscreen-mode #detailPage,
+  body.fullscreen-mode .note { display: none !important; }
+  .fullscreen-view {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    padding: calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+  }
+  .fullscreen-top {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .fullscreen-exit {
+    min-width: 132px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 22px;
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .fullscreen-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 6px 24px;
+  }
+  .fullscreen-title {
+    font-size: 34px;
+    line-height: 1.45;
+    font-weight: 900;
+    margin: 0 0 10px;
+  }
+  .fullscreen-author {
+    font-size: 23px;
+    color: var(--muted);
+    margin: 0 0 22px;
+  }
+  .fullscreen-text {
+    font-size: 31px;
+    line-height: 2.05;
+    color: #211b15;
+  }
+  .fullscreen-text p { margin: 0 0 18px; }
+  body.detail-mode #topbar {
+    position: static;
+    flex: 0 0 auto;
+    padding: calc(10px + env(safe-area-inset-top)) 0 10px;
+    background: var(--bg);
+  }
+  body.detail-mode #detailPage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  body.detail-mode .detail-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-top: 0;
+    padding: 16px 18px calc(14px + env(safe-area-inset-bottom));
+  }
+  body.detail-mode .detail-title,
+  body.detail-mode .detail-author { flex: 0 0 auto; }
+  body.detail-mode .poem {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 8px;
+  }
+  body.detail-mode .actions,
+  body.detail-mode .detail-tools {
+    flex: 0 0 auto;
+    background: var(--card);
+    padding-top: 12px;
+    margin-top: 12px;
+  }
+  header { padding: 10px 4px 16px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: .04em; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(246, 241, 231, .95);
+    backdrop-filter: blur(10px);
+    padding: 10px 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .back {
+    margin-left: auto;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--primary);
+    border-radius: 999px;
+    padding: 8px 28px;
+    min-width: 112px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .topbar-title {
+    font-weight: 800;
+    font-size: 18px;
+    text-align: left;
+  }
+  .category-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .category-card {
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 20px;
+    padding: 24px 20px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  .category-card:active { transform: scale(.99); }
+  .category-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    flex: 0 0 auto;
+  }
+  .category-main { flex: 1; }
+  .category-name { font-size: 22px; font-weight: 800; margin: 0 0 4px; }
+  .category-desc { color: var(--muted); font-size: 14px; margin: 0; }
+  .arrow { color: var(--muted); font-size: 24px; }
+  .list { margin-top: 14px; display: grid; gap: 10px; }
+  .title-item {
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .title-item:active { transform: scale(.99); }
+  .title-item .name { font-size: 19px; font-weight: 800; }
+  .title-item .author { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .title-main {
+    min-width: 0;
+    flex: 1;
+    width: 100%;
+    text-align: left;
+    padding: 13px 14px;
+    margin: 0;
+    background: #eaf7ff;
+    border: 1px solid #cdeafb;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(20, 103, 158, .09);
+  }
+  .title-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+  .delete-mini {
+    border: 1px solid #f0c7c7;
+    background: #fff5f5;
+    color: #a33a3a;
+    border-radius: 999px;
+    padding: 7px 11px;
+    font-size: 13px;
+  }
+  .full-mini, .read-mini {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 11px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .full-mini {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .read-mini {
+    background: #eaf4ff;
+    color: #075f9e;
+    border-color: #b9dcf5;
+  }
+  .status {
+    flex: 0 0 auto;
+    font-size: 12px;
+    border-radius: 999px;
+    padding: 5px 9px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .status.known { background: var(--green-soft); color: var(--green); }
+  .status.hard { background: var(--red-soft); color: var(--red); }
+  .detail-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 20px 18px;
+    box-shadow: var(--shadow);
+    margin-top: 14px;
+  }
+  .detail-title { font-size: 25px; font-weight: 900; margin: 0; }
+  .detail-author { color: var(--muted); margin: 6px 0 14px; }
+  .poem {
+    font-size: 20px;
+    line-height: 2.1;
+    padding: 14px 0;
+    border-top: 1px dashed var(--line);
+    border-bottom: 1px dashed var(--line);
+  }
+  .read-line {
+    display: block;
+    border-radius: 10px;
+    padding: 5px 8px;
+    margin: 4px -8px;
+    color: var(--ink);
+    background: transparent;
+    transition: background .18s ease, color .18s ease, transform .18s ease;
+  }
+  .read-line.active {
+    background: #b9ecff;
+    color: #075b91;
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 2.05;
+    transform: scale(1.01);
+  }
+  .read-line.title-line.active {
+    font-size: 25px;
+  }
+  .read-line.author-line.active {
+    font-size: 18px;
+  }
+  .read-line.active * {
+    color: inherit;
+    background: transparent;
+  }
+  .read-line.title-line {
+    font-weight: 900;
+    font-size: 22px;
+  }
+  .read-line.author-line {
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 16px;
+  }
+  #detailPage .actions {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+  #detailPage .actions .speak,
+  #detailPage .actions .loop-btn {
+    grid-column: span 3;
+  }
+  #detailPage .actions .speak {
+    grid-column: 1 / span 3;
+  }
+  #detailPage .actions .loop-btn {
+    grid-column: 4 / span 3;
+  }
+  #detailPage .actions .known-btn {
+    grid-column: 1 / span 2;
+  }
+  #detailPage .actions .hard-btn {
+    grid-column: 3 / span 2;
+  }
+  #detailPage .actions .edit-btn {
+    grid-column: 5 / span 2;
+  }
+  #detailPage .actions button {
+    padding-left: 6px;
+    padding-right: 6px;
+    white-space: nowrap;
+  }
+  button {
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 8px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .speak { background: var(--primary); color: #fff; }
+  .known-btn {
+    background: #eafaf2;
+    color: #087a4e;
+    border: 1.5px solid #8bd9b6;
+    font-weight: 800;
+  }
+  .hard-btn {
+    background: var(--red-soft);
+    color: var(--red);
+    border: 1.5px solid #f5a1a1;
+    font-weight: 800;
+  }
+  .known-btn.active {
+    background: #08a86a;
+    color: #fff;
+    border-color: #08a86a;
+    box-shadow: 0 6px 14px rgba(8, 168, 106, .28);
+  }
+  .hard-btn.active {
+    background: var(--red);
+    color: #fff;
+    border-color: var(--red);
+    box-shadow: 0 6px 14px rgba(229, 35, 35, .28);
+  }
+  .loop-btn { background: var(--primary-soft); color: var(--primary); }
+  .loop-btn.active { background: var(--primary); color: #fff; }
+  .note {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 16px;
+  }
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 42px 10px;
+  }
+  .list-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+  }
+  .add-btn {
+    background: var(--primary);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+  }
+  .detail-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .edit-btn {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .delete-btn {
+    background: #fde8e8;
+    color: #a33a3a;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 16px 0 4px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 8px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat b { display: block; font-size: 22px; color: var(--primary); }
+  .stat span { font-size: 12px; color: var(--muted); }
+  .stat.known b { color: var(--green); }
+  .stat.hard b { color: var(--red); }
+  .field-label {
+    display: block;
+    margin: 16px 0 6px;
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .text-input, .text-area {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 14px;
+    padding: 13px 14px;
+    font-size: 16px;
+    line-height: 1.7;
+    outline: none;
+    color: var(--ink);
+  }
+  .text-area { resize: vertical; }
+  .form-actions { grid-template-columns: 1fr 1fr; }
+  .hidden { display: none !important; }
+  @media (max-width: 480px) {
+    .poem { font-size: 19px; }
+    #detailPage .actions { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    #detailPage .actions .known-btn,
+    #detailPage .actions .hard-btn,
+    #detailPage .actions .edit-btn {
+      font-size: 12px;
+      padding-left: 3px;
+      padding-right: 3px;
     }
-    .app { max-width: 680px; margin: 0 auto; }
-
-    .card {
-      background: #ffffff;
-      border-radius: 22px;
-      box-shadow: 0 6px 20px rgba(28, 90, 65, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
-      padding: 18px 16px;
-      margin-bottom: 16px;
-      border: 1px solid #e9f0ec;
-    }
-
-    h1 { font-size: 1.85rem; color: #16694f; margin-bottom: 8px; font-weight: 700; letter-spacing: 0.3px; }
-
-    button {
-      font-family: inherit;
-      font-size: 1rem;
-      font-weight: 600;
-      border: none;
-      border-radius: 40px;
-      padding: 12px 18px;
-      background-color: #e6f0eb;
-      color: #145c43;
-      transition: background 0.15s, opacity 0.15s;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-appearance: none;
-      appearance: none;
-      min-height: 48px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 2px 6px rgba(28, 90, 65, 0.08);
-    }
-    button:active { background-color: #cfe3d9; transform: scale(0.98); }
-
-    button.primary {
-      background-color: #1f7a5c;
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(31, 122, 92, 0.3);
-    }
-    button.primary:active { background-color: #16694f; }
-
-    button.danger {
-      background-color: #c94f4f;
-      color: #ffffff;
-    }
-    button.danger:active { background-color: #a83c3c; }
-
-    button.outline {
-      background: #ffffff;
-      border: 1.5px solid #8dc2ad;
-      color: #16694f;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-    }
-    button.outline:active { background: #e6f0eb; }
-
-    textarea, input[type="text"], input[type="search"] {
-      width: 100%;
-      padding: 14px 16px;
-      font-size: 1rem;
-      border: 1.5px solid #cfe0d8;
-      border-radius: 18px;
-      background: #ffffff;
-      color: #1f332a;
-      font-family: inherit;
-      line-height: 1.5;
-      resize: vertical;
-      outline: none;
-      transition: border 0.2s;
-    }
-    textarea:focus, input:focus { border-color: #1f7a5c; box-shadow: 0 0 0 3px rgba(31,122,92,0.12); }
-
-    label { font-size: 0.95rem; color: #3f6b5a; margin-bottom: 4px; display: block; font-weight: 500; }
-
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .toolbar button { flex: 1 1 auto; min-width: 110px; font-size: 0.95rem; padding: 10px 10px; min-height: 44px; }
-
-    .record-item {
-      background: #ffffff;
-      border-radius: 20px;
-      box-shadow: 0 4px 14px rgba(28, 90, 65, 0.06);
-      padding: 14px 14px 12px;
-      margin-bottom: 14px;
-      border: 1px solid #e4efe9;
-    }
-    .record-title { font-weight: 700; font-size: 1.25rem; color: #145c43; margin-bottom: 4px; word-break: break-word; }
-    .record-preview {
-      font-size: 1.15rem;
-      color: #3d5c4f;
-      margin-bottom: 8px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      line-height: 1.5;
-      word-break: break-word;
-    }
-    .record-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #5e8273; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
-
-    .record-actions { display: flex; gap: 6px; width: 100%; }
-    .record-actions button {
-      flex: 1 1 0;
-      min-width: 0;
-      padding: 8px 2px;
-      min-height: 40px;
-      font-size: 0.82rem;
-      border-radius: 30px;
-      white-space: nowrap;
-      background: #eef6f2;
-      color: #145c43;
-    }
-    .record-actions button:active { background: #d5e8df; }
-
-    .status-badge {
-      display: inline-block;
-      padding: 2px 10px;
-      border-radius: 30px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      background: #fdf0dd;
-      color: #a86b1d;
-    }
-    .status-badge.memorized {
-      background: #d7f0e5;
-      color: #0f6b48;
-    }
-
-    /* 全屏阅读页 */
-    .fullscreen-reader {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: #f8f7f4;
-      z-index: 1000;
-      overflow-y: auto;
-      padding: 70px 18px 100px;
-      display: none;
-      flex-direction: column;
-      box-sizing: border-box;
-    }
-    .fullscreen-reader.active { display: flex; }
-
-    .reader-back-btn {
-      position: fixed;
-      top: 14px;
-      left: 14px;
-      z-index: 1010;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(8px);
-      border: 1px solid #b7d4c8;
-      color: #145c43;
-      border-radius: 40px;
-      padding: 6px 18px;
-      font-size: 0.9rem;
-      min-height: 40px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-      width: auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 600;
-    }
-
-    .reader-content { max-width: 680px; margin: 0 auto; width: 100%; }
-    .reader-title {
-      font-size: 2.1rem;
-      font-weight: 700;
-      color: #0f4d39;
-      margin-bottom: 28px;
-      line-height: 1.3;
-      word-break: break-word;
-      padding: 0 4px;
-    }
-    .reader-text {
-      font-size: 1.9rem;
-      line-height: 1.85;
-      color: #1f332a;
-      padding: 0 4px;
-      word-break: break-word;
-      white-space: pre-wrap;
-    }
-    .reader-sentence {
-      display: inline;
-      transition: font-size 0.18s ease, background 0.18s;
-      padding: 0 2px;
-      border-radius: 8px;
-    }
-    .reader-sentence.active {
-      font-size: 2.5rem;
-      background-color: #d7f0e5;
-      color: #0f4d39;
-      font-weight: 700;
-      padding: 2px 10px;
-      border-radius: 14px;
-      display: inline;
-      box-decoration-break: clone;
-      -webkit-box-decoration-break: clone;
-    }
-
-    .reader-controls {
-      position: fixed;
-      bottom: 20px;
-      left: 16px;
-      right: 16px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-radius: 60px;
-      padding: 10px 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 6px 24px rgba(15, 77, 57, 0.15);
-      border: 1px solid #cfe0d8;
-      max-width: 680px;
-      margin: 0 auto;
-      z-index: 1005;
-    }
-    .reader-controls button {
-      padding: 8px 12px;
-      min-height: 44px;
-      min-width: 44px;
-      font-size: 0.95rem;
-      border-radius: 40px;
-      background: #ffffff;
-      border: 1.5px solid #b7d4c8;
-      color: #145c43;
-      flex: 0 1 auto;
-      font-weight: 600;
-    }
-    .reader-controls button:active { background: #e6f0eb; }
-
-    .reader-controls .speed-select {
-      background: #ffffff;
-      border: 1.5px solid #b7d4c8;
-      border-radius: 40px;
-      padding: 6px 10px;
-      font-size: 0.9rem;
-      min-height: 44px;
-      color: #145c43;
-      font-family: inherit;
-      flex: 0 0 auto;
-      font-weight: 600;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 80px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #145c43;
-      color: white;
-      padding: 12px 24px;
-      border-radius: 60px;
-      font-size: 0.95rem;
-      z-index: 2000;
-      box-shadow: 0 6px 20px rgba(15, 77, 57, 0.3);
-      opacity: 0;
-      transition: opacity 0.25s;
-      pointer-events: none;
-      max-width: 85vw;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-weight: 500;
-    }
-    .toast.show { opacity: 1; }
-
-    .empty-hint { text-align: center; padding: 40px 16px; color: #6e9482; font-size: 1rem; }
-
-    .search-filter { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-    .search-filter input { flex: 2 1 160px; min-height: 48px; }
-    .search-filter select {
-      flex: 1 1 120px;
-      min-height: 48px;
-      border-radius: 18px;
-      border: 1.5px solid #cfe0d8;
-      background: #fff;
-      font-size: 1rem;
-      padding: 0 12px;
-      font-family: inherit;
-      color: #1f332a;
-      outline: none;
-    }
-    .hidden { display: none !important; }
-  </style>
+  }
+</style>
 </head>
 <body>
-<div class="app" id="appMain">
-  <div class="card" id="inputCard">
-    <h1>📖 语文背诵卡</h1>
-    <label for="rawInput">标题和正文（第一行或“标题：”后识别为标题）</label>
-    <textarea id="rawInput" rows="6" placeholder="例如：&#10;静夜思&#10;床前明月光，疑是地上霜。&#10;举头望明月，低头思故乡。&#10;或：&#10;标题：春晓&#10;春眠不觉晓，处处闻啼鸟。&#10;夜来风雨声，花落知多少。"></textarea>
-    <div style="display: flex; gap: 12px; margin-top: 16px;">
-      <button class="primary" id="btnSaveAndRead" style="flex:1;">💾 保存并朗读</button>
-      <button id="btnSaveOnly" style="flex:1;">📥 只保存</button>
+<div class="app">
+  <header>
+    <h1>中考语文背诵卡</h1>
+    <p class="sub">先选分类，再选篇目，点击标题查看正文并朗读</p>
+  </header>
+
+  <section class="stats" id="homeStats">
+    <div class="stat"><b id="statTotal">0</b><span>总篇目</span></div>
+    <div class="stat known"><b id="statKnown">0</b><span>已背诵</span></div>
+    <div class="stat hard"><b id="statHard">0</b><span>待巩固</span></div>
+  </section>
+
+  <div class="topbar hidden" id="topbar">
+    <div class="topbar-title" id="topbarTitle"></div>
+    <button class="back" id="backBtn">返回</button>
+  </div>
+
+  <section id="homePage">
+    <div class="category-grid">
+      <div class="category-card" data-category="poem">
+        <div class="category-icon">诗</div>
+        <div class="category-main">
+          <p class="category-name">古诗类</p>
+          <p class="category-desc">诗词、曲、乐府等背诵篇目</p>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+
+      <div class="category-card" data-category="wenyan">
+        <div class="category-icon">文</div>
+        <div class="category-main">
+          <p class="category-name">文言文类</p>
+          <p class="category-desc">古文、议论文、记、序等背诵篇目</p>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+
+      <div class="category-card" data-category="custom">
+        <div class="category-icon">录</div>
+        <div class="category-main">
+          <p class="category-name">手动录入</p>
+          <p class="category-desc">自行添加作文、素材、背诵内容等</p>
+        </div>
+        <div class="arrow">›</div>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <div class="toolbar" id="listToolbar">
-    <button id="btnExportBackup" class="outline">📤 导出备份</button>
-    <button id="btnImportBackup" class="outline">📥 导入备份</button>
-    <button id="btnGenerateShare" class="outline">📨 生成分享卡片</button>
-    <button id="btnClearAll" class="danger">🗑️ 清空全部</button>
-  </div>
+  <section id="listPage" class="hidden">
+    <div class="list-toolbar" id="listToolbar">
+      <button class="add-btn hidden" id="addBtn">＋ 手动添加</button>
+    </div>
+    <div class="list" id="titleList"></div>
+  </section>
 
-  <div class="search-filter">
-    <input type="search" id="searchInput" placeholder="🔍 搜索标题或正文">
-    <select id="filterSelect">
-      <option value="all">全部状态</option>
-      <option value="memorized">已背熟</option>
-      <option value="pending">待背诵</option>
-    </select>
-  </div>
+  <section id="detailPage" class="hidden">
+    <article class="detail-card">
+      <h2 class="detail-title" id="detailTitle"></h2>
+      <div class="detail-author" id="detailAuthor"></div>
+      <div class="poem" id="detailText"></div>
+      <div class="actions">
+        <button class="speak" id="speakBtn">朗读</button>
+        <button class="loop-btn" id="loopBtn">循环播放</button>
+        <button class="known-btn" id="knownBtn">已背</button>
+        <button class="hard-btn" id="hardBtn">不熟</button>
+        <button class="edit-btn" id="fullscreenBtn">全屏全文</button>
+      </div>
+      <div class="detail-tools hidden" id="detailTools">
+        <button class="edit-btn" id="editBtn">编辑</button>
+        <button class="delete-btn" id="deleteBtn">删除</button>
+      </div>
+    </article>
+  </section>
 
-  <div id="recordsList"></div>
-  <input type="file" id="fileImport" accept=".json,application/json" class="hidden">
+  <section id="formPage" class="hidden">
+    <article class="detail-card">
+      <h2 class="detail-title" id="formTitle">添加内容</h2>
+      <label class="field-label" for="pasteArea">整段粘贴，自动识别</label>
+      <textarea class="text-area" id="pasteArea" rows="7" placeholder="可直接粘贴：标题、作者/出处、正文。粘贴后点“自动识别”，会自动拆分到下面三栏。"></textarea>
+      <div class="actions form-actions">
+        <button class="speak" id="parseBtn">自动识别</button>
+        <button class="known-btn" id="clearPasteBtn">清空粘贴框</button>
+      </div>
+
+      <label class="field-label" for="inputTitle">标题</label>
+      <input class="text-input" id="inputTitle" type="text" placeholder="例如：作文素材一">
+      <label class="field-label" for="inputAuthor">作者/出处/分类备注（可不填）</label>
+      <input class="text-input" id="inputAuthor" type="text" placeholder="例如：自己整理">
+      <label class="field-label" for="inputText">正文</label>
+      <textarea class="text-area" id="inputText" rows="12" placeholder="识别后的正文会显示在这里，也可以手动修改"></textarea>
+      <div class="actions form-actions">
+        <button class="speak" id="saveBtn">保存</button>
+        <button class="known-btn" id="cancelBtn">取消</button>
+      </div>
+    </article>
+  </section>
+
+  <p class="note">古诗、文言文为内置数据；“手动录入”的内容保存在当前浏览器中，可随时添加、编辑、删除。</p>
 </div>
 
-<div class="fullscreen-reader" id="fullscreenReader">
-  <button class="reader-back-btn" id="readerBackBtn">← 返回</button>
-  <div class="reader-content">
-    <div class="reader-title" id="readerTitle"></div>
-    <div class="reader-text" id="readerText"></div>
+<div class="fullscreen-view hidden" id="fullscreenView" role="dialog" aria-modal="true">
+  <div class="fullscreen-top">
+    <button class="fullscreen-exit" id="fullscreenExitBtn" type="button">退出全屏</button>
   </div>
-  <div class="reader-controls" id="readerControls">
-    <button id="btnPlayPause">▶️ 播放</button>
-    <button id="btnPrevSentence">⬅️ 上一句</button>
-    <button id="btnNextSentence">➡️ 下一句</button>
-    <button id="btnStopRead">⏹️ 停止</button>
-    <select id="speedSelect" class="speed-select" aria-label="语速">
-      <option value="0.7">0.7x</option>
-      <option value="0.9">0.9x</option>
-      <option value="1.0" selected>1.0x</option>
-      <option value="1.2">1.2x</option>
-      <option value="1.5">1.5x</option>
-    </select>
+  <div class="fullscreen-content" id="fullscreenContent">
+    <h2 class="fullscreen-title" id="fullscreenTitle"></h2>
+    <p class="fullscreen-author" id="fullscreenAuthor"></p>
+    <div class="fullscreen-text" id="fullscreenText"></div>
   </div>
 </div>
-
-<div class="toast" id="toast"></div>
 
 <script>
-  (function() {
-    'use strict';
-    const APP_NAME = '语文背诵朗读卡';
-    const VERSION = '1.0';
-    const STORAGE_KEY = 'chineseReadingCards_v1';
-
-    let records = [];
-    let currentReaderRecord = null;
-    let currentSentenceIndex = 0;
-    let sentences = [];
-    let isReading = false;
-    let utterance = null;
-    let speechSynth = window.speechSynthesis || null;
-    let speechRate = 1.0;
-    let isSpeechAvailable = !!speechSynth;
-    let speechTimeout = null;
-    let sentenceSpans = [];
-
-    const rawInput = document.getElementById('rawInput');
-    const btnSaveAndRead = document.getElementById('btnSaveAndRead');
-    const btnSaveOnly = document.getElementById('btnSaveOnly');
-    const recordsList = document.getElementById('recordsList');
-    const searchInput = document.getElementById('searchInput');
-    const filterSelect = document.getElementById('filterSelect');
-    const btnExportBackup = document.getElementById('btnExportBackup');
-    const btnImportBackup = document.getElementById('btnImportBackup');
-    const btnGenerateShare = document.getElementById('btnGenerateShare');
-    const btnClearAll = document.getElementById('btnClearAll');
-    const fileImport = document.getElementById('fileImport');
-    const fullscreenReader = document.getElementById('fullscreenReader');
-    const readerBackBtn = document.getElementById('readerBackBtn');
-    const readerTitle = document.getElementById('readerTitle');
-    const readerText = document.getElementById('readerText');
-    const btnPlayPause = document.getElementById('btnPlayPause');
-    const btnPrevSentence = document.getElementById('btnPrevSentence');
-    const btnNextSentence = document.getElementById('btnNextSentence');
-    const btnStopRead = document.getElementById('btnStopRead');
-    const speedSelect = document.getElementById('speedSelect');
-    const toastEl = document.getElementById('toast');
-
-    function showToast(msg, duration = 2000) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      clearTimeout(toastEl._timer);
-      toastEl._timer = setTimeout(() => { toastEl.classList.remove('show'); }, duration);
+/*
+  数据替换说明：
+  category:
+    poem = 古诗类
+    wenyan = 文言文类
+  每一条：
+    id：唯一编号，不要重复
+    title：标题
+    author：作者/出处
+    text：正文，换行直接回车即可
+*/
+const DATA = {
+  poem: [
+    {
+      id: "test-poem-01",
+      title: "静夜思",
+      author: "唐·李白",
+      text: "床前明月光，疑是地上霜。\n举头望明月，低头思故乡。"
+    },
+    {
+      id: "test-poem-02",
+      title: "春晓",
+      author: "唐·孟浩然",
+      text: "春眠不觉晓，处处闻啼鸟。\n夜来风雨声，花落知多少。"
     }
-
-    function generateId() { return 'id_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9); }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return str.replace(/[&<>"]/g, function(m) {
-        if (m === '&') return '&amp;';
-        if (m === '<') return '&lt;';
-        if (m === '>') return '&gt;';
-        if (m === '"') return '&quot;';
-        return m;
-      });
+  ],
+  wenyan: [
+    {
+      id: "demo-wenyan-01",
+      title: "陋室铭",
+      author: "刘禹锡",
+      text: "山不在高，有仙则名。水不在深，有龙则灵。斯是陋室，惟吾德馨。苔痕上阶绿，草色入帘青。谈笑有鸿儒，往来无白丁。可以调素琴，阅金经。无丝竹之乱耳，无案牍之劳形。南阳诸葛庐，西蜀子云亭。孔子云：何陋之有？"
     }
+  ]
+};
 
-    function parseTitleAndContent(raw) {
-      let title = '', content = '';
-      const lines = raw.split(/\r?\n/);
-      const nonEmptyLines = lines.filter(line => line.trim() !== '');
-      if (nonEmptyLines.length === 0) return { title: '无标题', content: raw.trim() };
-      const firstLine = nonEmptyLines[0].trim();
-      if (firstLine.startsWith('标题：') || firstLine.startsWith('标题:')) {
-        title = firstLine.replace(/^标题[：:]\s*/, '').trim();
-        const restLines = lines.slice(lines.indexOf(nonEmptyLines[0]) + 1);
-        content = restLines.join('\n').trim();
-      } else {
-        title = nonEmptyLines[0].trim();
-        const restLines = lines.slice(lines.indexOf(nonEmptyLines[0]) + 1);
-        content = restLines.join('\n').trim();
-      }
-      if (!title) title = '无标题';
-      if (!content) content = '（无正文）';
-      return { title, content };
+const STORAGE_KEY = "junior_chinese_progress_v2";
+const CUSTOM_STORAGE_KEY = "zhongkao_custom_items_v1";
+let progress = loadProgress();
+let customItems = loadCustomItems();
+let currentCategory = null;
+let currentId = null;
+let editingId = null;
+let readingSegments = [];
+let readingIndex = -1;
+let readingTimer = null;
+let readingToken = 0;
+let loopPlayback = false;
+let resumeTimer = null;
+let loopGapTimer = null;
+const LOOP_GAP_MS = 2000;
+
+const homePage = document.getElementById("homePage");
+const listPage = document.getElementById("listPage");
+const detailPage = document.getElementById("detailPage");
+const topbar = document.getElementById("topbar");
+const topbarTitle = document.getElementById("topbarTitle");
+const titleList = document.getElementById("titleList");
+const detailTitle = document.getElementById("detailTitle");
+const detailAuthor = document.getElementById("detailAuthor");
+const detailText = document.getElementById("detailText");
+const speakBtn = document.getElementById("speakBtn");
+const knownBtn = document.getElementById("knownBtn");
+const hardBtn = document.getElementById("hardBtn");
+const backBtn = document.getElementById("backBtn");
+const addBtn = document.getElementById("addBtn");
+const detailTools = document.getElementById("detailTools");
+const editBtn = document.getElementById("editBtn");
+const deleteBtn = document.getElementById("deleteBtn");
+const formPage = document.getElementById("formPage");
+const formTitle = document.getElementById("formTitle");
+const inputTitle = document.getElementById("inputTitle");
+const inputAuthor = document.getElementById("inputAuthor");
+const inputText = document.getElementById("inputText");
+const saveBtn = document.getElementById("saveBtn");
+const cancelBtn = document.getElementById("cancelBtn");
+const pasteArea = document.getElementById("pasteArea");
+const parseBtn = document.getElementById("parseBtn");
+const clearPasteBtn = document.getElementById("clearPasteBtn");
+const statTotal = document.getElementById("statTotal");
+const statKnown = document.getElementById("statKnown");
+const statHard = document.getElementById("statHard");
+const homeStats = document.getElementById("homeStats");
+const fullscreenBtn = document.getElementById("fullscreenBtn");
+const fullscreenView = document.getElementById("fullscreenView");
+const fullscreenExitBtn = document.getElementById("fullscreenExitBtn");
+const fullscreenTitle = document.getElementById("fullscreenTitle");
+const fullscreenAuthor = document.getElementById("fullscreenAuthor");
+const fullscreenText = document.getElementById("fullscreenText");
+const fullscreenContent = document.getElementById("fullscreenContent");
+const loopBtn = document.getElementById("loopBtn");
+
+function loadCustomItems() {
+  try {
+    const data = JSON.parse(localStorage.getItem(CUSTOM_STORAGE_KEY));
+    return Array.isArray(data) ? data : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveCustomItems() {
+  localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(customItems));
+}
+
+function loadProgress() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveProgress() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function statusText(status) {
+  if (status === "known") return "已背";
+  if (status === "hard") return "不熟";
+  return "未标记";
+}
+
+function showPage(page) {
+  if (page !== "detail") {
+    stopReading();
+    closeFullscreen();
+  }
+  document.body.classList.toggle("detail-mode", page === "detail");
+  homePage.classList.toggle("hidden", page !== "home");
+  listPage.classList.toggle("hidden", page !== "list");
+  detailPage.classList.toggle("hidden", page !== "detail");
+  formPage.classList.toggle("hidden", page !== "form");
+  topbar.classList.toggle("hidden", page === "home");
+  homeStats.classList.toggle("hidden", page !== "home");
+  window.scrollTo({ top: 0 });
+}
+
+function getAllItems() {
+  return [
+    ...(DATA.poem || []),
+    ...(DATA.wenyan || []),
+    ...customItems
+  ];
+}
+
+function renderHomeStats() {
+  const all = getAllItems();
+  const known = all.filter(item => progress[item.id] === "known").length;
+  const hard = all.filter(item => progress[item.id] === "hard").length;
+  statTotal.textContent = all.length;
+  statKnown.textContent = known;
+  statHard.textContent = hard;
+}
+
+function getItems() {
+  if (currentCategory === "custom") return customItems;
+  return DATA[currentCategory] || [];
+}
+
+function getCategoryName(category) {
+  if (category === "poem") return "古诗类";
+  if (category === "wenyan") return "文言文类";
+  return "手动录入";
+}
+
+function openCategory(category) {
+  currentCategory = category;
+  topbarTitle.textContent = getCategoryName(category);
+  addBtn.classList.toggle("hidden", category !== "custom");
+  renderTitleList();
+  showPage("list");
+}
+
+function renderTitleList() {
+  const items = getItems();
+  if (!items.length) {
+    titleList.innerHTML = '<div class="empty">这个分类暂时没有篇目。</div>';
+    return;
+  }
+
+  titleList.innerHTML = items.map(item => {
+    const status = progress[item.id] || "";
+    const deleteButton = currentCategory === "custom"
+      ? `<button class="delete-mini" data-action="delete" data-id="${escapeHtml(item.id)}" type="button">删除</button>`
+      : "";
+    return `
+      <div class="title-item" data-id="${escapeHtml(item.id)}">
+        <button class="title-main" data-action="open" type="button">
+          <span class="name">${escapeHtml(item.title)}</span>
+          <span class="author">${escapeHtml(item.author)}</span>
+        </button>
+        <span class="title-actions">
+          <button class="full-mini" data-action="fullscreen" data-id="${escapeHtml(item.id)}" type="button">展示全文</button>
+          <button class="read-mini" data-action="read" data-id="${escapeHtml(item.id)}" type="button">朗读全文</button>
+          <span class="status ${status}">${statusText(status)}</span>
+          ${deleteButton}
+        </span>
+      </div>
+    `;
+  }).join("");
+}
+
+function splitReadingLines(text) {
+  const rawLines = String(text || "")
+    .replace(/\r\n/g, "\n")
+    .split(/\n+/)
+    .map(line => line.trim())
+    .filter(Boolean);
+
+  const result = [];
+  rawLines.forEach(line => {
+    const parts = line.match(/[^。！？；：!?;:]+[。！？；：!?;:]?/g);
+    if (!parts) {
+      result.push(line);
+      return;
     }
+    parts.map(part => part.trim()).filter(Boolean).forEach(part => result.push(part));
+  });
+  return result;
+}
 
-    function saveRecordsToStorage() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
-      catch (e) { showToast('存储空间不足，保存失败'); }
-    }
+function renderReadingText(item) {
+  const bodyLines = splitReadingLines(item.text);
+  const segments = [];
+  if (item.title) segments.push({ text: item.title, type: "title" });
+  if (item.author) segments.push({ text: item.author, type: "author" });
+  bodyLines.forEach(line => segments.push({ text: line, type: "body" }));
+  readingSegments = segments;
 
-    function loadRecordsFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) records = parsed; }
-      } catch (e) { records = []; }
-      records = records.map(r => ({
-        ...r,
-        status: r.status || 'pending',
-        createdAt: r.createdAt || new Date().toISOString(),
-        updatedAt: r.updatedAt || new Date().toISOString()
-      }));
-    }
+  detailText.innerHTML = segments.map((seg, index) => {
+    const cls = seg.type === "title" ? "title-line" : seg.type === "author" ? "author-line" : "";
+    return `<span class="read-line ${cls}" data-index="${index}">${escapeHtml(seg.text)}</span>`;
+  }).join("");
+}
 
-    function renderRecords() {
-      const keyword = (searchInput.value || '').trim().toLowerCase();
-      const filter = filterSelect.value;
-      let filtered = records.filter(r => {
-        const matchStatus = filter === 'all' ? true : (filter === 'memorized' ? r.status === 'memorized' : r.status === 'pending');
-        if (!matchStatus) return false;
-        if (!keyword) return true;
-        return (r.title && r.title.toLowerCase().includes(keyword)) || (r.content && r.content.toLowerCase().includes(keyword));
-      });
-      filtered.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
-      if (filtered.length === 0) {
-        recordsList.innerHTML = '<div class="empty-hint">📭 暂无文章，请在上方录入</div>';
-        return;
-      }
-      let html = '';
-      filtered.forEach(rec => {
-        const statusText = rec.status === 'memorized' ? '已背熟' : '待背诵';
-        const statusClass = rec.status === 'memorized' ? 'memorized' : '';
-        const preview = rec.content.replace(/\n/g, ' ').substring(0, 60) + (rec.content.length > 60 ? '…' : '');
-        const created = new Date(rec.createdAt).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
-        const updated = new Date(rec.updatedAt).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
-        html += `
-          <div class="record-item" data-id="${rec.id}">
-            <div class="record-title">${escapeHtml(rec.title)}</div>
-            <div class="record-preview">${escapeHtml(preview)}</div>
-            <div class="record-meta">
-              <span class="status-badge ${statusClass}">${statusText}</span>
-              <span>📅 ${created} / 更新 ${updated}</span>
-            </div>
-            <div class="record-actions">
-              <button class="view-btn" data-action="view">👁️ 查看</button>
-              <button class="read-btn" data-action="read">🔊 朗读</button>
-              <button class="status-btn" data-action="toggleStatus">🔄 切换</button>
-              <button class="delete-btn" data-action="delete">🗑️ 删除</button>
-            </div>
-          </div>
-        `;
-      });
-      recordsList.innerHTML = html;
-      recordsList.querySelectorAll('.record-actions button').forEach(btn => {
-        btn.addEventListener('click', function(e) {
-          e.stopPropagation();
-          const action = this.dataset.action;
-          const recordItem = this.closest('.record-item');
-          if (!recordItem) return;
-          const id = recordItem.dataset.id;
-          const record = records.find(r => r.id === id);
-          if (!record) return;
-          if (action === 'view') { openReader(record, false); }
-          else if (action === 'read') { openReader(record, true); }
-          else if (action === 'toggleStatus') {
-            record.status = record.status === 'memorized' ? 'pending' : 'memorized';
-            record.updatedAt = new Date().toISOString();
-            saveRecordsToStorage(); renderRecords(); showToast('状态已切换');
-          } else if (action === 'delete') {
-            if (confirm(`确定删除「${record.title}」吗？`)) {
-              records = records.filter(r => r.id !== id);
-              saveRecordsToStorage(); renderRecords(); showToast('已删除');
-            }
-          }
-        });
-      });
-    }
+function scrollCurrentLineIntoView(current) {
+  const boxTop = detailText.getBoundingClientRect().top;
+  const currentTop = current.getBoundingClientRect().top;
+  const target = detailText.scrollTop + currentTop - boxTop - detailText.clientHeight / 2 + current.offsetHeight / 2;
+  detailText.scrollTo({ top: target, behavior: "smooth" });
+}
 
-    function splitIntoSentences(text) {
-      const regex = /[^。！？；\n]+[。！？；\n]?/g;
-      const matches = text.match(regex);
-      if (!matches) return [text];
-      return matches.map(s => s.trim()).filter(s => s.length > 0);
-    }
+function setActiveLine(index) {
+  readingIndex = index;
+  const lines = detailText.querySelectorAll(".read-line");
+  lines.forEach(line => {
+    line.classList.remove("active");
+    line.removeAttribute("style");
+  });
+  const current = lines[index];
+  if (current) {
+    current.classList.add("active");
+    scrollCurrentLineIntoView(current);
+  }
+}
 
-    function renderReaderSentences(title, content) {
-      readerTitle.textContent = title;
-      let html = '';
-      const rawSentences = content.match(/[^。！？；\n]+[。！？；\n]?/g) || [content];
-      sentenceSpans = [];
-      rawSentences.forEach((sent, idx) => {
-        const trimmed = sent.trim();
-        if (trimmed === '' && sent.includes('\n')) { html += sent.replace(/\n/g, '<br>'); }
-        else {
-          const escaped = escapeHtml(sent);
-          html += `<span class="reader-sentence" data-index="${idx}">${escaped}</span>`;
-          sentenceSpans.push({ index: idx, text: sent });
+function clearReadingHighlight() {
+  readingIndex = -1;
+  detailText.querySelectorAll(".read-line").forEach(line => line.classList.remove("active"));
+}
+
+function stopReading() {
+  readingToken += 1;
+  if (readingTimer) {
+    clearTimeout(readingTimer);
+    readingTimer = null;
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (resumeTimer) {
+    clearTimeout(resumeTimer);
+    resumeTimer = null;
+  }
+  if (loopGapTimer) {
+    clearTimeout(loopGapTimer);
+    loopGapTimer = null;
+  }
+  loopPlayback = false;
+  updateLoopButton();
+  clearReadingHighlight();
+  speakBtn.textContent = "朗读";
+}
+
+function updateLoopButton() {
+  loopBtn.classList.toggle("active", loopPlayback);
+  loopBtn.textContent = loopPlayback ? "关闭循环" : "循环播放";
+  loopBtn.setAttribute("aria-pressed", loopPlayback ? "true" : "false");
+}
+
+function estimateDuration(text) {
+  const chineseCount = (String(text).match(/[\u4e00-\u9fff]/g) || []).length;
+  const punctuationCount = (String(text).match(/[，。！？；：、]/g) || []).length;
+  return Math.max(900, chineseCount * 245 + punctuationCount * 180 + 450);
+}
+
+function speakSegment(index, token) {
+  if (token !== readingToken) return;
+  if (index >= readingSegments.length) {
+    if (loopPlayback) {
+      clearReadingHighlight();
+      loopGapTimer = setTimeout(() => {
+        loopGapTimer = null;
+        if (token === readingToken && loopPlayback) {
+          speakSegment(0, token);
         }
-      });
-      readerText.innerHTML = html;
-      sentenceSpans = Array.from(readerText.querySelectorAll('.reader-sentence')).map((span, idx) => ({
-        index: idx, element: span, text: span.textContent
-      }));
-      sentences = sentenceSpans.map(s => s.text);
+      }, LOOP_GAP_MS);
+      return;
     }
+    finishReading(token);
+    return;
+  }
+  const seg = readingSegments[index];
+  setActiveLine(index);
+  const utterance = new SpeechSynthesisUtterance(seg.text);
+  utterance.lang = "zh-CN";
+  utterance.rate = 0.88;
+  utterance.pitch = 1;
 
-    function highlightSentence(index) {
-      sentenceSpans.forEach(s => { if (s.element) s.element.classList.remove('active'); });
-      if (index >= 0 && index < sentenceSpans.length) {
-        const target = sentenceSpans[index];
-        if (target && target.element) {
-          target.element.classList.add('active');
-          target.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+  let advanced = false;
+  const advance = () => {
+    if (advanced || token !== readingToken) return;
+    advanced = true;
+    if (readingTimer) {
+      clearTimeout(readingTimer);
+      readingTimer = null;
+    }
+    speakSegment(index + 1, token);
+  };
+
+  utterance.onend = advance;
+  utterance.onerror = event => {
+    if (event && event.error === "canceled") return;
+    advance();
+  };
+  utterance.onboundary = event => {
+    if (token !== readingToken) return;
+    const currentEl = detailText.querySelector(`[data-index="${index}"]`);
+    if (!currentEl) return;
+    currentEl.classList.add("active");
+    scrollCurrentLineIntoView(currentEl);
+  };
+
+  window.speechSynthesis.speak(utterance);
+  readingTimer = setTimeout(advance, estimateDuration(seg.text));
+
+  if ("speechSynthesis" in window) {
+    resumeTimer = setTimeout(() => {
+      if (token !== readingToken || !loopPlayback) return;
+      if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+        speakSegment(index, token);
       }
-    }
+    }, 1500);
+  }
+}
 
-    function speakCurrentSentence() {
-      if (!isReading || !currentReaderRecord) return;
-      if (!isSpeechAvailable) { showToast('当前浏览器不支持语音朗读，请更换浏览器'); stopReading(); return; }
-      if (speechSynth.speaking) speechSynth.cancel();
-      clearTimeout(speechTimeout);
-      if (currentSentenceIndex >= sentences.length) { stopReading(); showToast('朗读完成'); return; }
-      highlightSentence(currentSentenceIndex);
-      let textToSpeak = sentences[currentSentenceIndex];
-      if (currentSentenceIndex === 0 && currentReaderRecord.title) textToSpeak = currentReaderRecord.title + '。' + textToSpeak;
-      utterance = new SpeechSynthesisUtterance(textToSpeak);
-      utterance.lang = 'zh-CN';
-      utterance.rate = speechRate;
-      utterance.pitch = 1;
-      const voices = speechSynth.getVoices();
-      const chineseVoice = voices.find(v => v.lang.includes('zh') || v.lang.includes('CN'));
-      if (chineseVoice) utterance.voice = chineseVoice;
-      utterance.onend = () => {
-        if (!isReading) return;
-        currentSentenceIndex++;
-        if (currentSentenceIndex < sentences.length) {
-          speechTimeout = setTimeout(() => { if (isReading) speakCurrentSentence(); }, 150);
-        } else { stopReading(); showToast('朗读完成'); }
-      };
-      utterance.onerror = (e) => { console.warn('语音错误', e); if (isReading) { showToast('语音播报出错，请重试'); stopReading(); } };
-      btnPlayPause.textContent = '⏸️ 暂停';
-      try { speechSynth.speak(utterance); }
-      catch (e) { showToast('无法启动朗读，请点击重试'); stopReading(); }
-    }
+function finishReading(token) {
+  if (token !== readingToken) return;
+  clearReadingHighlight();
+  speakBtn.textContent = "朗读";
+}
 
-    function startReading() {
-      if (!currentReaderRecord || sentences.length === 0) { showToast('没有可朗读的内容'); return; }
-      if (!isSpeechAvailable) { showToast('当前浏览器不支持语音朗读，请更换浏览器'); return; }
-      isReading = true;
-      btnPlayPause.textContent = '⏸️ 暂停';
-      if (currentSentenceIndex >= sentences.length) currentSentenceIndex = 0;
-      speakCurrentSentence();
-    }
+function openFullscreen(id) {
+  const item = getItems().find(x => x.id === id);
+  if (!item) return;
+  stopReading();
+  fullscreenTitle.textContent = item.title;
+  fullscreenAuthor.textContent = item.author || "";
+  const paragraphs = splitReadingLines(item.text);
+  fullscreenText.innerHTML = paragraphs.map(line => `<p>${escapeHtml(line)}</p>`).join("");
+  fullscreenContent.scrollTop = 0;
+  fullscreenView.classList.remove("hidden");
+  document.body.classList.add("fullscreen-mode");
+}
 
-    function pauseReading() {
-      if (speechSynth.speaking) speechSynth.pause();
-      isReading = false;
-      btnPlayPause.textContent = '▶️ 继续';
-      clearTimeout(speechTimeout);
-    }
+function closeFullscreen() {
+  fullscreenView.classList.add("hidden");
+  document.body.classList.remove("fullscreen-mode");
+}
 
-    function resumeReading() {
-      if (!currentReaderRecord) return;
-      if (!isSpeechAvailable) { showToast('当前浏览器不支持语音朗读'); return; }
-      isReading = true;
-      btnPlayPause.textContent = '⏸️ 暂停';
-      if (speechSynth.paused) speechSynth.resume(); else speakCurrentSentence();
-    }
+function openDetail(id, autoRead = false) {
+  const item = getItems().find(x => x.id === id);
+  if (!item) return;
+  stopReading();
+  loopPlayback = false;
+  updateLoopButton();
+  closeFullscreen();
+  currentId = id;
+  topbarTitle.textContent = item.title;
+  detailTitle.textContent = item.title;
+  detailAuthor.textContent = item.author || "";
+  renderReadingText(item);
+  detailTools.classList.toggle("hidden", currentCategory !== "custom");
+  updateDetailButtons();
+  showPage("detail");
+  if (autoRead) {
+    setTimeout(() => startReading(false), 120);
+  }
+}
 
-    function stopReading() {
-      isReading = false;
-      if (speechSynth) speechSynth.cancel();
-      clearTimeout(speechTimeout);
-      btnPlayPause.textContent = '▶️ 播放';
-      sentenceSpans.forEach(s => { if (s.element) s.element.classList.remove('active'); });
-    }
+function updateDetailButtons() {
+  const status = progress[currentId] || "";
+  knownBtn.classList.toggle("active", status === "known");
+  hardBtn.classList.toggle("active", status === "hard");
+}
 
-    function openReader(record, autoPlay) {
-      currentReaderRecord = record;
-      currentSentenceIndex = 0;
-      renderReaderSentences(record.title, record.content);
-      fullscreenReader.classList.add('active');
-      stopReading();
-      highlightSentence(0);
-      if (autoPlay) {
-        if (isSpeechAvailable) {
-          setTimeout(() => { if (fullscreenReader.classList.contains('active')) startReading(); }, 60);
-        } else { showToast('当前浏览器不支持语音朗读，请更换浏览器'); }
-      }
-    }
+function startReading(loop = false) {
+  const item = getItems().find(x => x.id === currentId);
+  if (!item) return;
+  if (!("speechSynthesis" in window)) {
+    alert("当前浏览器不支持语音朗读。");
+    return;
+  }
 
-    function closeReader() {
-      stopReading(); fullscreenReader.classList.remove('active');
-      currentReaderRecord = null; sentences = []; sentenceSpans = []; currentSentenceIndex = 0;
-    }
+  readingToken += 1;
+  if (readingTimer) {
+    clearTimeout(readingTimer);
+    readingTimer = null;
+  }
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  if (resumeTimer) {
+    clearTimeout(resumeTimer);
+    resumeTimer = null;
+  }
 
-    function saveArticle(autoRead) {
-      const raw = rawInput.value.trim();
-      if (!raw) { showToast('请先输入内容'); return; }
-      const { title, content } = parseTitleAndContent(raw);
-      const now = new Date().toISOString();
-      const newRecord = { id: generateId(), title, content, status: 'pending', createdAt: now, updatedAt: now };
-      records.push(newRecord); saveRecordsToStorage(); renderRecords(); showToast('已保存');
-      if (autoRead) openReader(newRecord, true);
-    }
+  loopPlayback = loop;
+  updateLoopButton();
+  const token = readingToken;
+  speakBtn.textContent = "停止";
 
-    function exportBackup() {
-      const backup = { app: APP_NAME, version: VERSION, exportedAt: new Date().toISOString(), records: records };
-      const dataStr = JSON.stringify(backup, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `语文朗读卡-备份-${new Date().toISOString().slice(0,10)}.json`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      URL.revokeObjectURL(url); showToast('备份已导出');
-    }
+  setTimeout(() => {
+    if (token === readingToken) speakSegment(0, token);
+  }, 80);
+}
 
-    function handleImportFile(file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          let importedRecords = [];
-          if (Array.isArray(parsed)) importedRecords = parsed;
-          else if (parsed && Array.isArray(parsed.records)) importedRecords = parsed.records;
-          else { showToast('无法识别的备份格式'); return; }
-          const map = new Map(); records.forEach(r => map.set(r.id, r));
-          importedRecords.forEach(r => {
-            if (r.id) map.set(r.id, {
-              id: r.id, title: r.title || '无标题', content: r.content || '',
-              status: r.status || 'pending',
-              createdAt: r.createdAt || new Date().toISOString(),
-              updatedAt: r.updatedAt || new Date().toISOString()
-            });
-          });
-          records = Array.from(map.values()); saveRecordsToStorage(); renderRecords();
-          showToast(`已导入 ${importedRecords.length} 条记录`);
-        } catch (err) { showToast('导入失败：文件格式错误'); }
-      };
-      reader.onerror = () => showToast('读取文件失败');
-      reader.readAsText(file);
-    }
+function speakCurrent() {
+  if (readingIndex >= 0) {
+    stopReading();
+    return;
+  }
+  startReading(loopPlayback);
+}
 
-    function generateShareHTML() {
-      if (records.length === 0) { showToast('暂无内容可分享'); return; }
-      const safeDataString = JSON.stringify(JSON.stringify(records));
-      const htmlContent = `<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-  <title>语文朗读卡 · 分享</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f8f7f4; color: #1f332a; padding: 12px; line-height: 1.6; font-size: 18px; }
-    .app { max-width: 680px; margin: 0 auto; }
-    .card { background: #fff; border-radius: 20px; box-shadow: 0 4px 14px rgba(28,90,65,0.06); padding: 18px 16px; margin-bottom: 16px; }
-    h1 { font-size: 1.8rem; color: #16694f; margin-bottom: 8px; font-weight: 700; }
-    .record-item { background: #fff; border-radius: 20px; box-shadow: 0 2px 10px rgba(28,90,65,0.05); padding: 14px; margin-bottom: 14px; border: 1px solid #e4efe9; }
-    .record-title { font-weight: 700; font-size: 1.25rem; color: #145c43; }
-    .record-preview { font-size: 1.1rem; color: #3d5c4f; margin: 6px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .record-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #5e8273; }
-    .status-badge { padding: 2px 10px; border-radius: 30px; font-size: 0.72rem; background: #fdf0dd; color: #a86b1d; }
-    .status-badge.memorized { background: #d7f0e5; color: #0f6b48; }
-    button { font-family: inherit; font-size: 1rem; border: none; border-radius: 40px; padding: 10px 16px; background: #e6f0eb; color: #145c43; min-height: 44px; font-weight: 600; }
-    button:active { background: #cfe3d9; }
-    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .toolbar button { flex: 1 1 auto; min-width: 110px; }
-    .empty-hint { text-align: center; padding: 40px; color: #6e9482; }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <h1>📚 分享的朗读卡</h1>
-    <div class="toolbar">
-      <button id="btnExport">📤 导出备份</button>
-      <button id="btnImport">📥 导入备份</button>
-    </div>
-    <div id="recordsList"></div>
-    <input type="file" id="fileImport" accept=".json" style="display:none">
-  </div>
-  <script>
-    (function(){
-      const SHARE_DATA = ${safeDataString};
-      let records = [];
-      try { records = JSON.parse(SHARE_DATA); } catch(e) { records = []; }
-      const existingRaw = localStorage.getItem('chineseReadingCards_v1');
-      let existing = [];
-      try { existing = JSON.parse(existingRaw) || []; } catch(e) { existing = []; }
-      const map = new Map();
-      existing.forEach(r => map.set(r.id, r));
-      records.forEach(r => { if (r.id) map.set(r.id, r); });
-      const merged = Array.from(map.values());
-      localStorage.setItem('chineseReadingCards_v1', JSON.stringify(merged));
-      function render() {
-        const container = document.getElementById('recordsList');
-        if (merged.length === 0) { container.innerHTML = '<div class="empty-hint">无内容</div>'; return; }
-        let html = '';
-        merged.forEach(rec => {
-          const statusText = rec.status === 'memorized' ? '已背熟' : '待背诵';
-          const statusClass = rec.status === 'memorized' ? 'memorized' : '';
-          const preview = (rec.content || '').replace(/\\n/g, ' ').substring(0, 60) + ((rec.content||'').length > 60 ? '…' : '');
-          html += \`<div class="record-item">
-            <div class="record-title">\${escapeHtml(rec.title || '无标题')}</div>
-            <div class="record-preview">\${escapeHtml(preview)}</div>
-            <div class="record-meta"><span class="status-badge \${statusClass}">\${statusText}</span><span>\${new Date(rec.createdAt).toLocaleDateString()}</span></div>
-          </div>\`;
-        });
-        container.innerHTML = html;
-      }
-      function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m; }); }
-      render();
-      document.getElementById('btnExport').addEventListener('click', function(){
-        const backup = { app: '语文背诵朗读卡', version: '1.0', exportedAt: new Date().toISOString(), records: merged };
-        const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = '语文朗读卡-备份.json'; a.click();
-        URL.revokeObjectURL(url);
-      });
-      document.getElementById('btnImport').addEventListener('click', function(){
-        document.getElementById('fileImport').click();
-      });
-      document.getElementById('fileImport').addEventListener('change', function(e){
-        const file = e.target.files[0]; if(!file) return;
-        const reader = new FileReader();
-        reader.onload = function(ev){
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            let imported = Array.isArray(parsed) ? parsed : (parsed.records || []);
-            const newMap = new Map(merged.map(r => [r.id, r]));
-            imported.forEach(r => { if(r.id) newMap.set(r.id, r); });
-            merged.length = 0; merged.push(...Array.from(newMap.values()));
-            localStorage.setItem('chineseReadingCards_v1', JSON.stringify(merged));
-            render(); alert('导入成功');
-          } catch(err) { alert('导入失败'); }
-        };
-        reader.readAsText(file);
-      });
-    })();
-  <\/script>
-</body>
-</html>`;
-      const blob = new Blob([htmlContent], { type: 'text/html' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `语文朗读卡-分享-${new Date().toISOString().slice(0,10)}.html`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      URL.revokeObjectURL(url); showToast('分享卡片已生成');
-    }
+document.querySelectorAll(".category-card").forEach(card => {
+  card.addEventListener("click", () => openCategory(card.dataset.category));
+});
 
-    function clearAll() {
-      if (records.length === 0) { showToast('暂无内容'); return; }
-      if (confirm('⚠️ 确定清空所有已保存的文章吗？此操作不可恢复。')) {
-        if (confirm('再次确认：真的要清空全部吗？')) {
-          records = []; saveRecordsToStorage(); renderRecords(); showToast('已清空全部');
-        }
-      }
-    }
+titleList.addEventListener("click", e => {
+  const fullBtn = e.target.closest('[data-action="fullscreen"]');
+  if (fullBtn) {
+    e.stopPropagation();
+    openFullscreen(fullBtn.dataset.id);
+    return;
+  }
+  const readBtn = e.target.closest('[data-action="read"]');
+  if (readBtn) {
+    e.stopPropagation();
+    openDetail(readBtn.dataset.id, true);
+    return;
+  }
+  const deleteBtn = e.target.closest('[data-action="delete"]');
+  if (deleteBtn) {
+    e.stopPropagation();
+    deleteCustomItem(deleteBtn.dataset.id);
+    return;
+  }
+  const openBtn = e.target.closest('[data-action="open"]');
+  if (openBtn) {
+    const item = openBtn.closest(".title-item");
+    if (item) openDetail(item.dataset.id);
+  }
+});
 
-    function init() {
-      loadRecordsFromStorage(); renderRecords();
-      btnSaveAndRead.addEventListener('click', () => saveArticle(true));
-      btnSaveOnly.addEventListener('click', () => saveArticle(false));
-      btnExportBackup.addEventListener('click', exportBackup);
-      btnImportBackup.addEventListener('click', () => fileImport.click());
-      fileImport.addEventListener('change', (e) => {
-        const file = e.target.files[0]; if (file) handleImportFile(file);
-        fileImport.value = '';
-      });
-      btnGenerateShare.addEventListener('click', generateShareHTML);
-      btnClearAll.addEventListener('click', clearAll);
-      searchInput.addEventListener('input', renderRecords);
-      filterSelect.addEventListener('change', renderRecords);
-      readerBackBtn.addEventListener('click', closeReader);
-      btnPlayPause.addEventListener('click', () => {
-        if (!isReading) { if (speechSynth && speechSynth.paused) resumeReading(); else startReading(); }
-        else pauseReading();
-      });
-      btnPrevSentence.addEventListener('click', () => {
-        if (!currentReaderRecord) return;
-        if (currentSentenceIndex > 0) {
-          currentSentenceIndex--;
-          if (isReading) { speechSynth.cancel(); setTimeout(() => { if (isReading) speakCurrentSentence(); }, 100); }
-          else highlightSentence(currentSentenceIndex);
-        } else showToast('已是第一句');
-      });
-      btnNextSentence.addEventListener('click', () => {
-        if (!currentReaderRecord) return;
-        if (currentSentenceIndex < sentences.length - 1) {
-          currentSentenceIndex++;
-          if (isReading) { speechSynth.cancel(); setTimeout(() => { if (isReading) speakCurrentSentence(); }, 100); }
-          else highlightSentence(currentSentenceIndex);
-        } else showToast('已是最后一句');
-      });
-      btnStopRead.addEventListener('click', () => stopReading());
-      speedSelect.addEventListener('change', (e) => {
-        speechRate = parseFloat(e.target.value) || 1.0;
-        if (isReading && utterance) { speechSynth.cancel(); setTimeout(() => { if (isReading) speakCurrentSentence(); }, 100); }
-      });
-      if (speechSynth) speechSynth.getVoices();
-    }
+speakBtn.addEventListener("click", speakCurrent);
+fullscreenBtn.addEventListener("click", () => openFullscreen(currentId));
+fullscreenExitBtn.addEventListener("click", closeFullscreen);
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-    else init();
-  })();
+loopBtn.addEventListener("click", () => {
+  if (loopPlayback) {
+    loopPlayback = false;
+    updateLoopButton();
+    return;
+  }
+  startReading(true);
+});
+
+knownBtn.addEventListener("click", () => {
+  if (progress[currentId] === "known") delete progress[currentId];
+  else progress[currentId] = "known";
+  saveProgress();
+  updateDetailButtons();
+  renderHomeStats();
+});
+
+hardBtn.addEventListener("click", () => {
+  if (progress[currentId] === "hard") delete progress[currentId];
+  else progress[currentId] = "hard";
+  saveProgress();
+  updateDetailButtons();
+  renderHomeStats();
+});
+
+function parsePastedText(raw) {
+  const lines = raw
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map(line => line.trim())
+    .filter(Boolean);
+
+  if (!lines.length) return null;
+
+  let title = "";
+  let author = "";
+  let bodyStart = 0;
+
+  const first = lines[0];
+
+  // 作文、古诗文、素材统一规则：第一行默认就是标题。
+  // 即使第一行里有逗号、句号、冒号，也不再因此漏掉标题。
+  title = first
+    .replace(/^第[一二三四五六七八九十百0-9]+[篇课章节]\s*/, "")
+    .replace(/^[0-9]{1,3}[.、）)]\s*/, "")
+    .replace(/^[《【\[]+/, "")
+    .replace(/[》】\]]+$/, "")
+    .trim();
+  bodyStart = 1;
+
+  // 只有第二行明显是作者、朝代、出处时，才识别为作者/出处。
+  if (bodyStart < lines.length) {
+    const second = lines[bodyStart];
+    const authorPattern = /^(?:[（(][^）)]{1,30}[）)]|作者[:：]|出处[:：]|选自[:：]|来源[:：]|[^，。！？；：\n]{1,20}(?:著|撰|作|写|编|选|整理|朝代))/;
+    const dynastyPattern = /^(?:唐|宋|元|明|清|汉|魏晋|南北朝|先秦|现代|当代)\s*[·・]?\s*[^，。！？；：\n]{1,20}$/;
+    const shortNamePattern = /^[\u4e00-\u9fa5·・]{2,12}$/;
+    const looksLikeAuthor = authorPattern.test(second) || dynastyPattern.test(second) || shortNamePattern.test(second);
+    // 作文第一句即使较短，也不能误判成作者；只有明确的作者/朝代格式，或首行标题本身像古诗文时，才识别第二行。
+    const looksLikePoemTitle = /^[《【\[]?[^《》【】\[\]\n]{2,20}[》】\]]?$/.test(first) && !/[，。！？；：、]/.test(first);
+    if (second.length <= 40 && !/[。！？；]/.test(second) && looksLikeAuthor && (looksLikePoemTitle || authorPattern.test(second) || dynastyPattern.test(second))) {
+      author = second
+        .replace(/^作者[:：]\s*/, "")
+        .replace(/^出处[:：]\s*/, "")
+        .replace(/^选自[:：]\s*/, "")
+        .replace(/^来源[:：]\s*/, "")
+        .trim();
+      bodyStart += 1;
+    }
+  }
+
+  let body = lines.slice(bodyStart).join("\n");
+
+  // 如果正文为空，说明只有一行；此时把整段作为正文，标题仍保留第一行。
+  if (!body) body = raw.trim();
+
+  return {
+    title: title || "未命名内容",
+    author,
+    text: body
+  };
+}
+
+function openForm(id) {
+  editingId = id || null;
+  const item = id ? customItems.find(x => x.id === id) : null;
+  formTitle.textContent = item ? "编辑内容" : "手动添加内容";
+  inputTitle.value = item ? item.title : "";
+  inputAuthor.value = item ? (item.author || "") : "";
+  inputText.value = item ? item.text : "";
+  pasteArea.value = "";
+  showPage("form");
+}
+
+function saveForm() {
+  const title = inputTitle.value.trim();
+  const author = inputAuthor.value.trim();
+  const text = inputText.value.trim();
+  if (!title) {
+    alert("请填写标题。");
+    inputTitle.focus();
+    return;
+  }
+  if (!text) {
+    alert("请填写正文。");
+    inputText.focus();
+    return;
+  }
+
+  if (editingId) {
+    const item = customItems.find(x => x.id === editingId);
+    if (item) {
+      item.title = title;
+      item.author = author;
+      item.text = text;
+    }
+  } else {
+    customItems.push({
+      id: "custom-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      title,
+      author,
+      text
+    });
+  }
+  saveCustomItems();
+  renderTitleList();
+  renderHomeStats();
+  showPage("list");
+}
+
+function deleteCustomItem(id) {
+  const item = customItems.find(x => x.id === id);
+  if (!item) return;
+  if (!confirm(`确定删除“${item.title}”吗？`)) return;
+  customItems = customItems.filter(x => x.id !== id);
+  delete progress[id];
+  saveCustomItems();
+  saveProgress();
+  renderTitleList();
+  renderHomeStats();
+}
+
+function deleteCurrent() {
+  if (currentCategory !== "custom" || !currentId) return;
+  deleteCustomItem(currentId);
+  showPage("list");
+}
+
+addBtn.addEventListener("click", () => openForm(null));
+editBtn.addEventListener("click", () => openForm(currentId));
+deleteBtn.addEventListener("click", deleteCurrent);
+saveBtn.addEventListener("click", saveForm);
+parseBtn.addEventListener("click", () => {
+  const raw = pasteArea.value.trim();
+  if (!raw) {
+    alert("请先把内容粘贴到上方框里。");
+    return;
+  }
+  const parsed = parsePastedText(raw);
+  if (!parsed) return;
+  inputTitle.value = parsed.title;
+  inputAuthor.value = parsed.author;
+  inputText.value = parsed.text;
+  alert("已自动识别，请检查标题、作者和正文。");
+});
+clearPasteBtn.addEventListener("click", () => {
+  pasteArea.value = "";
+});
+cancelBtn.addEventListener("click", () => {
+  if (editingId) {
+    openDetail(editingId);
+  } else {
+    renderTitleList();
+    showPage("list");
+  }
+});
+
+backBtn.addEventListener("click", () => {
+  if (!formPage.classList.contains("hidden")) {
+    if (editingId) openDetail(editingId);
+    else {
+      renderTitleList();
+      showPage("list");
+    }
+  } else if (!detailPage.classList.contains("hidden")) {
+    renderTitleList();
+    showPage("list");
+  } else if (!listPage.classList.contains("hidden")) {
+    showPage("home");
+  }
+});
+
+renderHomeStats();
+showPage("home");
 </script>
 </body>
 </html>
