@@ -1203,9 +1203,11 @@ function splitNotesBlocks(text) {
 }
 
 function renderReadingText(item) {
-  // 标题和作者已经显示在详情页顶部，正文朗读区不再重复渲染。
+  // 标题、作者、正文都显示，也都进入朗读队列。
   const bodyLines = splitReadingLines(item.text);
   const segments = [];
+  segments.push({ text: item.title, type: "title" });
+  if (item.author) segments.push({ text: item.author, type: "author" });
   bodyLines.forEach(line => segments.push({ text: line, type: "body" }));
   readingSegments = segments;
 
@@ -1479,8 +1481,11 @@ function startReading(loop = false) {
   if (showingNotes) {
     readingSegments = bodySegments.map(text => ({ text, type: "note" }));
   } else {
-    // 朗读从正文开始；标题和作者由顶部展示，避免重复朗读。
-    readingSegments = bodySegments.map(text => ({ text, type: "body" }));
+    // 标题、作者、正文全部朗读。
+    readingSegments = [];
+    if (item.title) readingSegments.push({ text: item.title, type: "title" });
+    if (item.author) readingSegments.push({ text: item.author, type: "author" });
+    bodySegments.forEach(text => readingSegments.push({ text, type: "body" }));
   }
   clearReadingHighlight();
 
