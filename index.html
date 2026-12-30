@@ -1029,12 +1029,12 @@ function renderTitleList() {
       : "";
     return `
       <div class="title-item" data-id="${escapeHtml(item.id)}">
-        <div class="title-main">
-          <div class="title-inner">
+        <button class="title-main" data-action="open" type="button">
+          <span class="title-inner">
             <span class="name">${escapeHtml(item.title)}</span>
             <span class="author">${escapeHtml(item.author || "")}</span>
-          </div>
-        </div>
+          </span>
+        </button>
         <div class="title-actions ${deleteButton ? "has-delete" : ""}">
           <button class="full-mini" data-action="fullscreen" data-id="${escapeHtml(item.id)}" type="button">展示全文</button>
           <button class="read-mini" data-action="read" data-id="${escapeHtml(item.id)}" type="button">朗读全文</button>
@@ -1202,6 +1202,11 @@ function speakSegment(index, token) {
   setActiveLine(index);
   const utterance = new SpeechSynthesisUtterance(seg.text);
   utterance.lang = "zh-CN";
+  const chineseVoice = window.speechSynthesis.getVoices()
+    .find(voice => /zh-CN/i.test(voice.lang))
+    || window.speechSynthesis.getVoices()
+    .find(voice => /zh|Chinese|Mandarin/i.test(voice.lang + " " + voice.name));
+  if (chineseVoice) utterance.voice = chineseVoice;
   utterance.rate = 0.88;
   utterance.pitch = 1;
 
@@ -1279,7 +1284,7 @@ function openDetail(id, autoRead = false) {
   updateDetailButtons();
   showPage("detail");
   if (autoRead) {
-    setTimeout(() => startReading(false), 120);
+    startReading(false);
   }
 }
 
@@ -1332,6 +1337,11 @@ function startReading(loop = false) {
     return;
   }
 
+  if (!window.speechSynthesis.getVoices().some(voice => /zh|Chinese|Mandarin/i.test(voice.lang + " " + voice.name))) {
+    alert("当前浏览器没有检测到中文语音包。请在手机系统中安装或启用中文语音后再试。");
+    return;
+  }
+
   const showingNotes = !notesPage.classList.contains("hidden");
   const sourceText = showingNotes ? (item.notes || "") : item.text;
   const bodySegments = showingNotes
@@ -1366,12 +1376,8 @@ function startReading(loop = false) {
   const token = readingToken;
   speakBtn.textContent = "停止";
 
-  setTimeout(() => {
-    if (token === readingToken) {
-      setActiveLine(0);
-      speakSegment(0, token);
-    }
-  }, 120);
+  setActiveLine(0);
+  speakSegment(0, token);
 }
 
 function speakCurrent() {
@@ -1393,22 +1399,24 @@ titleList.addEventListener("click", e => {
     openFullscreen(fullBtn.dataset.id);
     return;
   }
+
   const readBtn = e.target.closest('[data-action="read"]');
   if (readBtn) {
     e.stopPropagation();
     openDetail(readBtn.dataset.id, true);
     return;
   }
+
   const deleteBtn = e.target.closest('[data-action="delete"]');
   if (deleteBtn) {
     e.stopPropagation();
     deleteCustomItem(deleteBtn.dataset.id);
     return;
   }
-  const openBtn = e.target.closest('[data-action="open"]');
-  if (openBtn) {
-    const item = openBtn.closest(".title-item");
-    if (item) openDetail(item.dataset.id);
+
+  const item = e.target.closest(".title-item");
+  if (item) {
+    openDetail(item.dataset.id);
   }
 });
 
@@ -1710,6 +1718,10 @@ loadProgress();
 loadRecentItems();
 renderHomeStats();
 showPage("home");
+
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = () => {};
+}
 </script>
 </body>
 </html>
