@@ -1,1631 +1,860 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-<title>单词卡片 · 背诵助手</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#f5f7fa;color:#1e293b;line-height:1.5;padding:12px;min-height:100vh;display:flex;flex-direction:column}
-.app-container{max-width:700px;margin:0 auto;width:100%;flex:1;display:flex;flex-direction:column}
-.page{display:none;flex:1;flex-direction:column}
-.page.active{display:flex}
-.card-box{background:#fff;border-radius:24px;padding:24px 20px;box-shadow:0 8px 20px rgba(0,0,0,.04);margin-bottom:16px;border:1px solid #e9eef3}
-h2{font-size:1.3rem;font-weight:600;margin-bottom:12px;color:#0f172a}
-h3{font-size:1.1rem;font-weight:600;margin-bottom:10px;color:#334155}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border-radius:40px;border:none;font-size:1rem;font-weight:500;background:#eef2f6;color:#1e293b;cursor:pointer;transition:.2s;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;min-height:48px;text-decoration:none}
-.btn-primary{background:#2563eb;color:#fff}
-.btn-primary:active{background:#1d4ed8}
-.btn-danger{background:#dc2626;color:#fff}
-.btn-danger:active{background:#b91c1c}
-.btn-outline{background:#fff;border:1.5px solid #cbd5e1}
-.btn-outline:active{background:#f1f5f9}
-.btn-sm{padding:8px 14px;font-size:.9rem;min-height:40px}
-.btn-block{width:100%}
-.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
-.btn-row .btn{flex:1 0 auto}
-.btn-row-3{display:flex;gap:8px;margin:12px 0}
-.btn-row-3 .btn{flex:1;padding:10px 6px;font-size:.88rem;min-height:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-textarea,input[type=text],input[type=file]{width:100%;padding:14px 16px;border-radius:16px;border:1.5px solid #dbe3ec;font-size:1rem;background:#fff;transition:.2s;font-family:inherit}
-textarea:focus,input:focus{outline:none;border-color:#2563eb}
-textarea{min-height:150px;resize:vertical}
-label{font-size:.95rem;font-weight:500;color:#475569;margin-bottom:6px;display:block}
-.word-list-preview{max-height:150px;overflow-y:auto;background:#f8fafc;border-radius:12px;padding:8px 12px;font-size:.9rem;color:#475569;border:1px solid #e2e8f0;margin-top:8px}
-.word-item{padding:6px 0;border-bottom:1px solid #e9eef3}
-.word-item:last-child{border-bottom:none}
-.study-card{text-align:center;padding:30px 16px;background:#fff;border-radius:32px;border:1px solid #e9eef3;box-shadow:0 6px 14px rgba(0,0,0,.02);margin-bottom:16px}
-.word-en{font-size:2.8rem;font-weight:700;line-height:1.3;color:#15803d;margin-bottom:8px;word-break:break-word}
-.word-en.starred-word{color:#dc2626}
-.word-phonetic{font-size:1.3rem;color:#64748b;margin-bottom:10px;word-break:break-word}
-.word-meaning{font-size:1.3rem;color:#1e293b;font-weight:500;margin-bottom:16px;word-break:break-word}
-.progress-info{font-size:.9rem;color:#64748b;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.star-badge{display:inline-block;background:#fef2f2;color:#dc2626;border-radius:30px;padding:4px 12px;font-size:.85rem;font-weight:600;border:1px solid #fecaca}
-.star-active{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
-.dictation-box{background:#f8fafc;border-radius:20px;padding:16px;margin:12px 0;border:1px solid #e2e8f0}
-.dictation-input{font-size:1.2rem;padding:14px;border-radius:14px;border:2px solid #cbd5e1;width:100%;margin:8px 0}
-.dictation-result{margin:8px 0;font-weight:500;padding:8px 12px;border-radius:12px}
-.result-correct{background:#dcfce7;color:#166534}
-.result-wrong{background:#fee2e2;color:#991b1b}
-.history-item{background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px;border:1px solid #e2e8f0;box-shadow:0 2px 6px rgba(0,0,0,.02)}
-.history-meta{font-size:.85rem;color:#64748b;display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 2px}
-.history-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
-.history-actions .left-group{display:flex;gap:8px}
-.history-actions .btn{min-height:32px;padding:6px 12px;font-size:.85rem}
-.pagination{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0}
-.pagination .btn{min-height:36px;padding:6px 16px;font-size:.9rem}
-.pagination .page-info{font-size:.9rem;color:#475569}
-.tip-note{font-size:.85rem;color:#64748b;background:#f1f5f9;padding:12px;border-radius:14px;margin:10px 0;border-left:4px solid #94a3b8}
-.warning-note{background:#fffbeb;border-left-color:#f59e0b;color:#92400e}
-.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
-.modal-box{background:#fff;border-radius:28px;padding:24px;max-width:400px;width:100%;box-shadow:0 20px 40px rgba(0,0,0,.2)}
-.modal-box h3{margin-bottom:12px}
-.modal-actions{display:flex;gap:12px;margin-top:20px}
-.modal-actions .btn{flex:1}
-.hidden{display:none!important}
-.text-small{font-size:.8rem;color:#64748b}
-.mt-2{margin-top:8px}
-.mt-3{margin-top:16px}
-.mb-2{margin-bottom:8px}
-.flex-between{display:flex;justify-content:space-between;align-items:center}
-.nowrap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.btn-stop-reading{background:#dc2626!important;color:#fff!important}
-.btn-stop-reading:active{background:#b91c1c!important}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>语文背诵朗读卡 · 最终版</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', sans-serif;
+      background-color: #f8f7f4;
+      color: #1f332a;
+      line-height: 1.6;
+      padding: 12px 12px 40px;
+      min-height: 100vh;
+      font-size: 18px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app { max-width: 680px; margin: 0 auto; }
+
+    .card {
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: 0 6px 20px rgba(28, 90, 65, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      border: 1px solid #e9f0ec;
+    }
+
+    h1 { font-size: 1.85rem; color: #16694f; margin-bottom: 8px; font-weight: 700; letter-spacing: 0.3px; }
+
+    button {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 40px;
+      padding: 12px 18px;
+      background-color: #e6f0eb;
+      color: #145c43;
+      transition: background 0.15s, opacity 0.15s;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(28, 90, 65, 0.08);
+    }
+    button:active { background-color: #cfe3d9; transform: scale(0.98); }
+
+    button.primary {
+      background-color: #1f7a5c;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(31, 122, 92, 0.3);
+    }
+    button.primary:active { background-color: #16694f; }
+
+    button.danger {
+      background-color: #c94f4f;
+      color: #ffffff;
+    }
+    button.danger:active { background-color: #a83c3c; }
+
+    button.outline {
+      background: #ffffff;
+      border: 1.5px solid #8dc2ad;
+      color: #16694f;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    button.outline:active { background: #e6f0eb; }
+
+    textarea, input[type="text"], input[type="search"] {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1rem;
+      border: 1.5px solid #cfe0d8;
+      border-radius: 18px;
+      background: #ffffff;
+      color: #1f332a;
+      font-family: inherit;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      transition: border 0.2s;
+    }
+    textarea:focus, input:focus { border-color: #1f7a5c; box-shadow: 0 0 0 3px rgba(31,122,92,0.12); }
+
+    label { font-size: 0.95rem; color: #3f6b5a; margin-bottom: 4px; display: block; font-weight: 500; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .toolbar button { flex: 1 1 auto; min-width: 110px; font-size: 0.95rem; padding: 10px 10px; min-height: 44px; }
+
+    .record-item {
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 4px 14px rgba(28, 90, 65, 0.06);
+      padding: 14px 14px 12px;
+      margin-bottom: 14px;
+      border: 1px solid #e4efe9;
+    }
+    .record-title { font-weight: 700; font-size: 1.25rem; color: #145c43; margin-bottom: 4px; word-break: break-word; }
+    .record-preview {
+      font-size: 1.15rem;
+      color: #3d5c4f;
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .record-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #5e8273; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+
+    .record-actions { display: flex; gap: 6px; width: 100%; }
+    .record-actions button {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 8px 2px;
+      min-height: 40px;
+      font-size: 0.82rem;
+      border-radius: 30px;
+      white-space: nowrap;
+      background: #eef6f2;
+      color: #145c43;
+    }
+    .record-actions button:active { background: #d5e8df; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 30px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: #fdf0dd;
+      color: #a86b1d;
+    }
+    .status-badge.memorized {
+      background: #d7f0e5;
+      color: #0f6b48;
+    }
+
+    /* 全屏阅读页 */
+    .fullscreen-reader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #f8f7f4;
+      z-index: 1000;
+      overflow-y: auto;
+      padding: 70px 18px 100px;
+      display: none;
+      flex-direction: column;
+      box-sizing: border-box;
+    }
+    .fullscreen-reader.active { display: flex; }
+
+    .reader-back-btn {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 1010;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid #b7d4c8;
+      color: #145c43;
+      border-radius: 40px;
+      padding: 6px 18px;
+      font-size: 0.9rem;
+      min-height: 40px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      width: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    .reader-content { max-width: 680px; margin: 0 auto; width: 100%; }
+    .reader-title {
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: #0f4d39;
+      margin-bottom: 28px;
+      line-height: 1.3;
+      word-break: break-word;
+      padding: 0 4px;
+    }
+    .reader-text {
+      font-size: 1.9rem;
+      line-height: 1.85;
+      color: #1f332a;
+      padding: 0 4px;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .reader-sentence {
+      display: inline;
+      transition: font-size 0.18s ease, background 0.18s;
+      padding: 0 2px;
+      border-radius: 8px;
+    }
+    .reader-sentence.active {
+      font-size: 2.5rem;
+      background-color: #d7f0e5;
+      color: #0f4d39;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 14px;
+      display: inline;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .reader-controls {
+      position: fixed;
+      bottom: 20px;
+      left: 16px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-radius: 60px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 24px rgba(15, 77, 57, 0.15);
+      border: 1px solid #cfe0d8;
+      max-width: 680px;
+      margin: 0 auto;
+      z-index: 1005;
+    }
+    .reader-controls button {
+      padding: 8px 12px;
+      min-height: 44px;
+      min-width: 44px;
+      font-size: 0.95rem;
+      border-radius: 40px;
+      background: #ffffff;
+      border: 1.5px solid #b7d4c8;
+      color: #145c43;
+      flex: 0 1 auto;
+      font-weight: 600;
+    }
+    .reader-controls button:active { background: #e6f0eb; }
+
+    .reader-controls .speed-select {
+      background: #ffffff;
+      border: 1.5px solid #b7d4c8;
+      border-radius: 40px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      min-height: 44px;
+      color: #145c43;
+      font-family: inherit;
+      flex: 0 0 auto;
+      font-weight: 600;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #145c43;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 60px;
+      font-size: 0.95rem;
+      z-index: 2000;
+      box-shadow: 0 6px 20px rgba(15, 77, 57, 0.3);
+      opacity: 0;
+      transition: opacity 0.25s;
+      pointer-events: none;
+      max-width: 85vw;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+    .toast.show { opacity: 1; }
+
+    .empty-hint { text-align: center; padding: 40px 16px; color: #6e9482; font-size: 1rem; }
+
+    .search-filter { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .search-filter input { flex: 2 1 160px; min-height: 48px; }
+    .search-filter select {
+      flex: 1 1 120px;
+      min-height: 48px;
+      border-radius: 18px;
+      border: 1.5px solid #cfe0d8;
+      background: #fff;
+      font-size: 1rem;
+      padding: 0 12px;
+      font-family: inherit;
+      color: #1f332a;
+      outline: none;
+    }
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
-<div class="app-container" id="appContainer">
-<div id="pageInput" class="page active">
-<div class="card-box">
-<h2>📝 录入单词</h2>
-<p class="text-small mb-2">每行一条：英文 /音标/ 中文释义（音标可省略）</p>
-<textarea id="inputTextarea" placeholder="apple /ˈæpl/ n.苹果&#10;look forward to 期待&#10;good morning 早上好"></textarea>
-<div class="btn-row">
-<button class="btn btn-primary" id="btnParsePreview">🔍 解析预览</button>
-<button class="btn btn-outline" id="btnUploadImage">📷 上传图片</button>
-<input type="file" id="imageUpload" accept="image/*" class="hidden">
+<div class="app" id="appMain">
+  <div class="card" id="inputCard">
+    <h1>📖 语文背诵卡</h1>
+    <label for="rawInput">标题和正文（第一行或“标题：”后识别为标题）</label>
+    <textarea id="rawInput" rows="6" placeholder="例如：&#10;静夜思&#10;床前明月光，疑是地上霜。&#10;举头望明月，低头思故乡。&#10;或：&#10;标题：春晓&#10;春眠不觉晓，处处闻啼鸟。&#10;夜来风雨声，花落知多少。"></textarea>
+    <div style="display: flex; gap: 12px; margin-top: 16px;">
+      <button class="primary" id="btnSaveAndRead" style="flex:1;">💾 保存并朗读</button>
+      <button id="btnSaveOnly" style="flex:1;">📥 只保存</button>
+    </div>
+  </div>
+
+  <div class="toolbar" id="listToolbar">
+    <button id="btnExportBackup" class="outline">📤 导出备份</button>
+    <button id="btnImportBackup" class="outline">📥 导入备份</button>
+    <button id="btnGenerateShare" class="outline">📨 生成分享卡片</button>
+    <button id="btnClearAll" class="danger">🗑️ 清空全部</button>
+  </div>
+
+  <div class="search-filter">
+    <input type="search" id="searchInput" placeholder="🔍 搜索标题或正文">
+    <select id="filterSelect">
+      <option value="all">全部状态</option>
+      <option value="memorized">已背熟</option>
+      <option value="pending">待背诵</option>
+    </select>
+  </div>
+
+  <div id="recordsList"></div>
+  <input type="file" id="fileImport" accept=".json,application/json" class="hidden">
 </div>
-<div class="btn-row">
-<button class="btn btn-outline" id="btnClearInput">🗑️ 一键清除</button>
+
+<div class="fullscreen-reader" id="fullscreenReader">
+  <button class="reader-back-btn" id="readerBackBtn">← 返回</button>
+  <div class="reader-content">
+    <div class="reader-title" id="readerTitle"></div>
+    <div class="reader-text" id="readerText"></div>
+  </div>
+  <div class="reader-controls" id="readerControls">
+    <button id="btnPlayPause">▶️ 播放</button>
+    <button id="btnPrevSentence">⬅️ 上一句</button>
+    <button id="btnNextSentence">➡️ 下一句</button>
+    <button id="btnStopRead">⏹️ 停止</button>
+    <select id="speedSelect" class="speed-select" aria-label="语速">
+      <option value="0.7">0.7x</option>
+      <option value="0.9">0.9x</option>
+      <option value="1.0" selected>1.0x</option>
+      <option value="1.2">1.2x</option>
+      <option value="1.5">1.5x</option>
+    </select>
+  </div>
 </div>
-<div id="previewArea" class="word-list-preview hidden"></div>
-<div class="btn-row" style="margin-top:16px;">
-<button class="btn btn-primary" id="btnNewBatch">✨ 新建批次并开始背诵</button>
-<button class="btn btn-outline" id="btnAppendBatch">➕ 追加到当前词库</button>
-</div>
-<p class="text-small mt-2">提示：短语请勿拆分，保持空格；音标用 / / 或 [ ] 包裹，否则可能识别为释义。</p>
-</div>
-<div class="card-box">
-<h2>📚 历史词库</h2>
-<div id="historyList"></div>
-<div id="paginationBar" class="pagination">
-  <button class="btn btn-outline btn-sm" id="btnPrevPage">◀ 上一页</button>
-  <span class="page-info" id="pageInfo">第 1 / 1 页</span>
-  <button class="btn btn-outline btn-sm" id="btnNextPage">下一页 ▶</button>
-</div>
-<div class="btn-row mt-2">
-<button class="btn btn-outline btn-sm" id="btnMergeAll">🔗 合并全部历史词表</button>
-<button class="btn btn-outline btn-sm" id="btnExportAll">📤 导出全部词库</button>
-</div>
-<div class="btn-row">
-<button class="btn btn-outline btn-sm" id="btnExportCurrent">📤 导出当前词表</button>
-<button class="btn btn-outline btn-sm" id="btnExportStarred">⭐ 导出重点词</button>
-<button class="btn btn-outline btn-sm" id="btnExportBackup">💾 导出JSON备份</button>
-<button class="btn btn-outline btn-sm" id="btnImportBackup">📥 导入JSON备份</button>
-<input type="file" id="backupUpload" accept=".json,application/json" class="hidden">
-</div>
-<div class="tip-note warning-note mt-2">💡 阿里云盘备份流程：导出备份 → 上传到阿里云盘“单词卡片备份”文件夹 → 换设备后下载最新 JSON → 导入备份。</div>
-<div class="tip-note mt-2">⚠️ 备份文件只保存在当前浏览器本地，清理缓存、更换浏览器或设备可能丢失，请定期导出备份。</div>
-</div>
-</div>
-<div id="pageStudy" class="page">
-<div class="flex-between" style="margin-bottom:12px;">
-<button class="btn btn-outline btn-sm" id="btnBackToLibrary">← 返回词库</button>
-<span id="batchNameDisplay" class="text-small nowrap" style="max-width:50%;">未选择批次</span>
-</div>
-<div class="study-card" id="studyCard">
-<div class="progress-info">
-<span id="progressText">0 / 0</span>
-<span id="starStatus"></span>
-</div>
-<div class="word-en" id="wordEn">—</div>
-<div class="word-phonetic" id="wordPhonetic"></div>
-<div class="word-meaning" id="wordMeaning"></div>
-<div class="btn-row" style="justify-content:center;margin-top:12px;">
-<button class="btn btn-outline btn-sm" id="btnSpeakEn">🔊 英文</button>
-<button class="btn btn-outline btn-sm" id="btnSpeakZh">🔊 中文</button>
-<button class="btn btn-outline btn-sm" id="btnToggleStar">⭐ 重点复习</button>
-</div>
-</div>
-<div id="dictationArea" class="dictation-box hidden">
-<h3>✍️ 听写模式</h3>
-<div id="dictationPrompt" class="mb-2">点击播放英文，然后输入</div>
-<div class="btn-row">
-<button class="btn btn-primary btn-sm" id="btnDictationPlay">🔊 播放英文</button>
-<button class="btn btn-outline btn-sm" id="btnDictationSubmit">✅ 提交判断</button>
-</div>
-<input type="text" id="dictationInput" class="dictation-input" placeholder="在这里输入英文..." autocomplete="off" autocapitalize="off" spellcheck="false">
-<div id="dictationResult" class="dictation-result hidden"></div>
-<button class="btn btn-danger btn-sm btn-block mt-2" id="btnExitDictation">退出听写模式</button>
-</div>
-<div class="btn-row" style="margin-top:8px;">
-<button class="btn btn-outline" id="btnPrev">◀ 上一个</button>
-<button class="btn btn-outline" id="btnNext">下一个 ▶</button>
-</div>
-<div class="btn-row-3">
-<button class="btn btn-outline" id="btnShuffle">🔀 随机打乱</button>
-<button class="btn btn-outline" id="btnRestart">🔄 从头开始</button>
-<button class="btn btn-outline" id="btnStarredOnly">⭐ 只复习重点词</button>
-</div>
-<div class="btn-row">
-<button class="btn btn-primary" id="btnContinuousRead">▶ 连续朗读</button>
-<button class="btn btn-outline" id="btnReadFromStart">⏮ 从头朗读</button>
-<button class="btn btn-danger" id="btnStopRead">⏹ 停止朗读</button>
-<button class="btn btn-outline" id="btnDictationMode">✍️ 听写模式</button>
-</div>
-<div id="toastMessage" class="tip-note" style="text-align:center;background:#e0f2fe;border-left-color:#0284c7;">就绪</div>
-</div>
-</div>
-<div id="confirmModal" class="modal-overlay hidden">
-<div class="modal-box">
-<h3 id="confirmTitle">确认操作</h3>
-<p id="confirmMessage">确定要删除吗？</p>
-<div class="modal-actions">
-<button class="btn btn-outline" id="confirmCancel">取消</button>
-<button class="btn btn-danger" id="confirmOk">确定</button>
-</div>
-</div>
-</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-(function(){
-'use strict';
-const BUILT_IN_BATCHES = [
-  {
-    id: 'builtin_day1',
-    name: '中考1600词·第一组',
-    words: [
-      {english:"a/an",phonetic:"/ə, eɪ(ən)/",meaning:"art. 一（个、件……）",starred:false},
-      {english:"ability",phonetic:"/əˈbɪlɪtɪ/",meaning:"n. 能力；才能",starred:false},
-      {english:"able",phonetic:"/ˈeɪb(ə)l/",meaning:"adj. 能够；有才智的；有才能的",starred:false},
-      {english:"about",phonetic:"/əˈbaʊt/",meaning:"adv. 大约 prep. 关于",starred:false},
-      {english:"above",phonetic:"/əˈbʌv/",meaning:"prep. 在(或向)……上面 adv. 在上面",starred:false},
-      {english:"abroad",phonetic:"/əˈbrɔːd/",meaning:"adv. 在国外；到国外",starred:false},
-      {english:"absent",phonetic:"/ˈæbsənt/",meaning:"adj. 缺席；不在",starred:false},
-      {english:"accept",phonetic:"/əkˈsept/",meaning:"v. 接受",starred:false},
-      {english:"accident",phonetic:"/ˈæksɪdənt/",meaning:"n. （交通）事故；意外遭遇",starred:false},
-      {english:"according (to)",phonetic:"/əˈkɔːdɪŋ tuː/",meaning:"依据；按照",starred:false},
-      {english:"account",phonetic:"/əˈkaʊnt/",meaning:"n. 账户；账号；报告 v. 认为是；视为",starred:false},
-      {english:"ache",phonetic:"/eɪk/",meaning:"v.&n. 疼痛",starred:false},
-      {english:"achieve",phonetic:"/əˈtʃiːv/",meaning:"v. 达到；完成；成功",starred:false},
-      {english:"across",phonetic:"/əˈkrɒs/",meaning:"adv. 从一边到另一边；横过 prep. 从……一边到另一边；横过；在……对面",starred:false},
-      {english:"act",phonetic:"/ækt/",meaning:"n. 行为；行动；法案；法令 v. 扮演；行动",starred:false},
-      {english:"action",phonetic:"/ˈækʃ(ə)n/",meaning:"n. 行动；行为；（故事、戏剧等中的）情节；作用",starred:false},
-      {english:"active",phonetic:"/ˈæktɪv/",meaning:"adj. 积极的；活跃的",starred:false},
-      {english:"activity",phonetic:"/ækˈtɪvɪtɪ/",meaning:"n. 活动",starred:false},
-      {english:"actor",phonetic:"/ˈæktə/",meaning:"n. 演员",starred:false},
-      {english:"actress",phonetic:"/ˈæktrɪs/",meaning:"n. 女演员",starred:false},
-      {english:"actually",phonetic:"/ˈæktʃʊəlɪ/",meaning:"adv. 真实地；事实上",starred:false},
-      {english:"ad (=advertisement)",phonetic:"/æd/",meaning:"n. 广告",starred:false},
-      {english:"add",phonetic:"/æd/",meaning:"v. 添加；增加；加；补充说；继续说；添加（特色）",starred:false},
-      {english:"address",phonetic:"/əˈdres/",meaning:"n. 住址；地址；通讯处",starred:false},
-      {english:"admire",phonetic:"/ədˈmaɪə(r)/",meaning:"v. 欣赏；仰慕",starred:false},
-      {english:"adult",phonetic:"/ˈædʌlt/",meaning:"adj. 成年的 n. 成年人",starred:false},
-      {english:"advantage",phonetic:"/ədˈvɑːntɪdʒ/",meaning:"n. 优点；有利条件；优势",starred:false},
-      {english:"advice",phonetic:"/ədˈvaɪs/",meaning:"n. 劝告；建议",starred:false},
-      {english:"advise",phonetic:"/ədˈvaɪz/",meaning:"v. 劝告；建议",starred:false},
-      {english:"afford",phonetic:"/əˈfɔːd/",meaning:"v. 承担得起（后果）；买得起；（有时间）做；能做",starred:false},
-      {english:"afraid",phonetic:"/əˈfreɪd/",meaning:"adj. 害怕；畏惧",starred:false},
-      {english:"after",phonetic:"/ˈɑːftə(r)/",meaning:"prep. & conj. 在……以后",starred:false},
-      {english:"afternoon",phonetic:"/ɑːftəˈnuːn/",meaning:"n. 下午",starred:false},
-      {english:"again",phonetic:"/əˈɡeɪn/",meaning:"adv. 再一次；又一次",starred:false},
-      {english:"against",phonetic:"/əˈɡeɪnst/",meaning:"prep. 倚；碰；撞；反对；对抗",starred:false},
-      {english:"age",phonetic:"/eɪdʒ/",meaning:"n. 年龄；时代；时期",starred:false},
-      {english:"ago",phonetic:"/əˈɡəʊ/",meaning:"adv. 以前",starred:false},
-      {english:"agree",phonetic:"/əˈɡriː/",meaning:"v. 同意；赞成；应允",starred:false},
-      {english:"ahead",phonetic:"/əˈhed/",meaning:"adv. 向前面；在前面",starred:false},
-      {english:"AI (=artificial intelligence)",phonetic:"/ˌeɪˈaɪ/",meaning:"n. 人工智能",starred:false},
-      {english:"aid",phonetic:"/eɪd/",meaning:"n. 援助；帮助；助手",starred:false},
-      {english:"aim",phonetic:"/eɪm/",meaning:"n. 目的；目标；瞄准 v. 力求达到；力争做到",starred:false},
-      {english:"air",phonetic:"/eə(r)/",meaning:"n. 空气",starred:false},
-      {english:"airport",phonetic:"/ˈeəpɔːt/",meaning:"n. 机场",starred:false},
-      {english:"alarm",phonetic:"/əˈlɑːm/",meaning:"n. 闹钟；警报；警报器",starred:false},
-      {english:"alive",phonetic:"/əˈlaɪv/",meaning:"adj. 活着的；有生气的",starred:false},
-      {english:"all",phonetic:"/ɔːl/",meaning:"adj. 全部的；所有的",starred:false},
-      {english:"allow",phonetic:"/əˈlaʊ/",meaning:"v. 允许；准许",starred:false},
-      {english:"almost",phonetic:"/ˈɔːlməʊst/",meaning:"adv. 几乎；差不多",starred:false},
-      {english:"alone",phonetic:"/əˈləʊn/",meaning:"adj. & adv. 单独；独自",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day2',
-    name: '中考1600词·第二组',
-    words: [
-      {english:"along",phonetic:"/əˈlɒŋ/",meaning:"prep. 沿着",starred:false},
-      {english:"aloud",phonetic:"/əˈlaʊd/",meaning:"adv. 大声地；出声地",starred:false},
-      {english:"already",phonetic:"/ɔːlˈredɪ/",meaning:"adv. 已经；早已",starred:false},
-      {english:"also",phonetic:"/ˈɔːlsəʊ/",meaning:"adv. 也；而且",starred:false},
-      {english:"although",phonetic:"/ɔːlˈðəʊ/",meaning:"conj. 虽然；尽管；即使",starred:false},
-      {english:"always",phonetic:"/ˈɔːlweɪz/",meaning:"adv. 总是",starred:false},
-      {english:"a.m./am/A.M./AM",phonetic:"/ˌeɪˈem/",meaning:"上午",starred:false},
-      {english:"amazing",phonetic:"/əˈmeɪzɪŋ/",meaning:"adj. 令人大为惊奇的；令人惊喜(或惊叹)的",starred:false},
-      {english:"among",phonetic:"/əˈmʌŋ/",meaning:"prep. 在（其）间；……之一；在……中；周围是",starred:false},
-      {english:"ancient",phonetic:"/ˈeɪnʃənt/",meaning:"adj. 古代的；古老的",starred:false},
-      {english:"and",phonetic:"/ænd, ənd/",meaning:"conj. 和；又；而；加；加上",starred:false},
-      {english:"angry",phonetic:"/ˈæŋɡrɪ/",meaning:"adj. 生气的；发怒的",starred:false},
-      {english:"animal",phonetic:"/ˈænɪm(ə)l/",meaning:"n. 动物",starred:false},
-      {english:"another",phonetic:"/əˈnʌðə(r)/",meaning:"adj.&pron. 又一；另一",starred:false},
-      {english:"answer",phonetic:"/ˈɑːnsə(r)/",meaning:"n. 答案；回答；答复 v. 回答；答复",starred:false},
-      {english:"ant",phonetic:"/ænt/",meaning:"n. 蚂蚁",starred:false},
-      {english:"any",phonetic:"/ˈenɪ/",meaning:"adj. 任何的；任一的 pron. 任何；任一",starred:false},
-      {english:"anybody/anyone",phonetic:"/ˈenɪbɒdɪ/",meaning:"pron. 任何人",starred:false},
-      {english:"anything",phonetic:"/ˈenɪθɪŋ/",meaning:"pron. (常用于否定句或疑问句)任何东西/事物",starred:false},
-      {english:"anyway",phonetic:"/ˈenɪweɪ/",meaning:"adv. 而且；加之",starred:false},
-      {english:"anywhere",phonetic:"/ˈenɪweə(r)/",meaning:"adv. 在任何地方",starred:false},
-      {english:"apartment",phonetic:"/əˈpɑːtmənt/",meaning:"n. 公寓套房",starred:false},
-      {english:"app(=application)",phonetic:"/æp/",meaning:"n. 应用程序；应用软件",starred:false},
-      {english:"appear",phonetic:"/əˈpɪə(r)/",meaning:"v. 出现；显得；看来；似乎；出版；广播",starred:false},
-      {english:"apple",phonetic:"/ˈæp(ə)l/",meaning:"n. 苹果",starred:false},
-      {english:"area",phonetic:"/ˈeərɪə/",meaning:"n. 地域；地区；地方；场地；领域；方面",starred:false},
-      {english:"argue",phonetic:"/ˈɑːɡjuː/",meaning:"v. 争吵；争论",starred:false},
-      {english:"arm",phonetic:"/ɑːm/",meaning:"n. 手臂；上肢；扶手",starred:false},
-      {english:"army",phonetic:"/ˈɑːmɪ/",meaning:"n. 陆军；陆军部队",starred:false},
-      {english:"around",phonetic:"/əˈraʊnd/",meaning:"adv. 在周围；大约 prep. 在……周围",starred:false},
-      {english:"arrive",phonetic:"/əˈraɪv/",meaning:"v. 到达",starred:false},
-      {english:"art",phonetic:"/ɑːt/",meaning:"n. 艺术；美术；技艺",starred:false},
-      {english:"article",phonetic:"/ˈɑːtɪk(ə)l/",meaning:"n. 文章；论文；物品；冠词",starred:false},
-      {english:"artist",phonetic:"/ˈɑːtɪst/",meaning:"n. 艺术家",starred:false},
-      {english:"as",phonetic:"/æz, əz/",meaning:"adv. 像……一样；如同 conj. 当……时；因为；如同 prep. 像；如同",starred:false},
-      {english:"ask",phonetic:"/ɑːsk/",meaning:"v. 询问；请求；要求；邀请",starred:false},
-      {english:"asleep",phonetic:"/əˈsliːp/",meaning:"adj. 睡着",starred:false},
-      {english:"astronaut",phonetic:"/ˈæstrənɔːt/",meaning:"n. 宇航员；航天员",starred:false},
-      {english:"at",phonetic:"/æt/",meaning:"prep. (提供电话号码等时使用)按照；根据；在(某处、某时间或时刻)",starred:false},
-      {english:"athlete",phonetic:"/ˈæθliːt/",meaning:"n. 运动员；田径运动员",starred:false},
-      {english:"attack",phonetic:"/əˈtæk/",meaning:"v. 袭击；攻击；侵袭；进攻",starred:false},
-      {english:"attend",phonetic:"/əˈtend/",meaning:"v. 参加；出席；定期去(某处)",starred:false},
-      {english:"attention",phonetic:"/əˈtenʃ(ə)n/",meaning:"n. 注意；关注",starred:false},
-      {english:"aunt",phonetic:"/ɑːnt/",meaning:"n. 伯母；舅母；姑母；姨母",starred:false},
-      {english:"autumn",phonetic:"/ˈɔːtəm/",meaning:"n. 秋天；秋季",starred:false},
-      {english:"avoid",phonetic:"/əˈvɔɪd/",meaning:"v. 避免；回避",starred:false},
-      {english:"average",phonetic:"/ˈævərɪdʒ/",meaning:"adj. 平均的；正常的；普通的；平常的；一般的",starred:false},
-      {english:"awake",phonetic:"/əˈweɪk/",meaning:"adj. 醒着",starred:false},
-      {english:"award",phonetic:"/əˈwɔːd/",meaning:"n. 奖；奖品；奖金；奖状 v. 授予；给予；奖励；判给",starred:false},
-      {english:"aware",phonetic:"/əˈweə(r)/",meaning:"adj. 有……意识的",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day3',
-    name: '中考1600词·第三组',
-    words: [
-      {english:"away",phonetic:"/əˈweɪ/",meaning:"adv. 离开；远离",starred:false},
-      {english:"awful",phonetic:"/ˈɔːfʊl/",meaning:"adj. 很坏的；讨厌的；可怕的",starred:false},
-      {english:"baby",phonetic:"/ˈbeɪbɪ/",meaning:"adj. 幼小的 n. 婴儿",starred:false},
-      {english:"back",phonetic:"/bæk/",meaning:"n. 背部；背面；后部 adv. 回原处；回来",starred:false},
-      {english:"background",phonetic:"/ˈbækɡraʊnd/",meaning:"n. 背景",starred:false},
-      {english:"bad",phonetic:"/bæd/",meaning:"adj. 坏的；糟的；有害的；差的；不擅长的；变质的",starred:false},
-      {english:"badminton",phonetic:"/ˈbædmɪntən/",meaning:"n. 羽毛球运动",starred:false},
-      {english:"bag",phonetic:"/bæɡ/",meaning:"n. 包；袋",starred:false},
-      {english:"balance",phonetic:"/ˈbæləns/",meaning:"n. 平衡；均衡；天平；秤 v. 使(在某物上)保持平衡",starred:false},
-      {english:"ball",phonetic:"/bɔːl/",meaning:"n. 球；舞会",starred:false},
-      {english:"balloon",phonetic:"/bəˈluːn/",meaning:"n. 气球",starred:false},
-      {english:"bamboo",phonetic:"/bæmˈbuː/",meaning:"n. 竹子",starred:false},
-      {english:"banana",phonetic:"/bəˈnɑːnə/",meaning:"n. 香蕉",starred:false},
-      {english:"band",phonetic:"/bænd/",meaning:"n. 乐队；(一)群；(一)伙",starred:false},
-      {english:"bank",phonetic:"/bæŋk/",meaning:"n. 银行；岸；堤",starred:false},
-      {english:"baseball",phonetic:"/ˈbeɪsbɔːl/",meaning:"n. 棒球",starred:false},
-      {english:"basic",phonetic:"/ˈbeɪsɪk/",meaning:"adj. 基本的；基础的",starred:false},
-      {english:"basket",phonetic:"/ˈbɑːskɪt/",meaning:"n. 篮；筐",starred:false},
-      {english:"basketball",phonetic:"/ˈbɑːskɪtbɔːl/",meaning:"n. 篮球",starred:false},
-      {english:"bat",phonetic:"/bæt/",meaning:"n. 球棒；球拍；球板；蝙蝠",starred:false},
-      {english:"bath",phonetic:"/bɑːθ/",meaning:"n. 浴缸；浴盆；洗澡；洗浴 v. 给……洗澡；洗澡",starred:false},
-      {english:"bathroom",phonetic:"/ˈbɑːθruːm/",meaning:"n. 浴室；洗手间",starred:false},
-      {english:"be",phonetic:"/biː/",meaning:"v. (am, is, are)有；存在",starred:false},
-      {english:"beach",phonetic:"/biːtʃ/",meaning:"n. 沙滩；海滩",starred:false},
-      {english:"bean",phonetic:"/biːn/",meaning:"n. 豆；豆荚",starred:false},
-      {english:"bear",phonetic:"/beə(r)/",meaning:"n. 熊 v. 忍受；承受",starred:false},
-      {english:"beat",phonetic:"/biːt/",meaning:"v. 敲打；打败；跳动 n. (音乐)节拍",starred:false},
-      {english:"beautiful",phonetic:"/ˈbjuːtɪf(ə)l/",meaning:"adj. 美丽的；美好的",starred:false},
-      {english:"because",phonetic:"/bɪˈkɒz/",meaning:"conj. 因为",starred:false},
-      {english:"become",phonetic:"/bɪˈkʌm/",meaning:"v. 开始变得；变成",starred:false},
-      {english:"bed",phonetic:"/bed/",meaning:"n. 床",starred:false},
-      {english:"bedroom",phonetic:"/ˈbedruːm/",meaning:"n. 卧室",starred:false},
-      {english:"bee",phonetic:"/biː/",meaning:"n. 蜜蜂",starred:false},
-      {english:"beef",phonetic:"/biːf/",meaning:"n. 牛肉",starred:false},
-      {english:"before",phonetic:"/bɪˈfɔː(r)/",meaning:"prep.&conj. 在……以前 adv. 以前",starred:false},
-      {english:"begin",phonetic:"/bɪˈɡɪn/",meaning:"v. 开始",starred:false},
-      {english:"behave",phonetic:"/bɪˈheɪv/",meaning:"v. 表现；举止",starred:false},
-      {english:"behind",phonetic:"/bɪˈhaɪnd/",meaning:"prep. 在……后面；支持",starred:false},
-      {english:"believe",phonetic:"/bɪˈliːv/",meaning:"v. 相信；认为有可能",starred:false},
-      {english:"bell",phonetic:"/bel/",meaning:"n. 钟(声)；铃(声)",starred:false},
-      {english:"belong",phonetic:"/bɪˈlɒŋ/",meaning:"v. 属于；归属",starred:false},
-      {english:"below",phonetic:"/bɪˈləʊ/",meaning:"prep.&adv. (空间或方位)在……下面",starred:false},
-      {english:"belt",phonetic:"/belt/",meaning:"n. 腰带；皮带；地带；地区",starred:false},
-      {english:"benefit",phonetic:"/ˈbenɪfɪt/",meaning:"n. 优势；益处 v. 对(某人)有用；使受益；得益于",starred:false},
-      {english:"beside",phonetic:"/bɪˈsaɪd/",meaning:"prep. 在……旁边",starred:false},
-      {english:"best",phonetic:"/best/",meaning:"adj. 最好的 adv. 最好地；最",starred:false},
-      {english:"better",phonetic:"/ˈbetə(r)/",meaning:"adj.&adv. 较好的(地)；更好的(地)",starred:false},
-      {english:"between",phonetic:"/bɪˈtwiːn/",meaning:"prep. 介于……之间",starred:false},
-      {english:"big",phonetic:"/bɪɡ/",meaning:"adj. 大的；大号的",starred:false},
-      {english:"bike (=bicycle)",phonetic:"/baɪk/",meaning:"n. 自行车；脚踏车",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day4',
-    name: '中考1600词·第四组',
-    words: [
-      {english:"bill",phonetic:"/bɪl/",meaning:"n. 账单；法案；（美）钞票",starred:false},
-      {english:"bin",phonetic:"/bɪn/",meaning:"n. 垃圾箱",starred:false},
-      {english:"biology",phonetic:"/baɪˈɒlədʒɪ/",meaning:"n. 生物学",starred:false},
-      {english:"bird",phonetic:"/bɜːd/",meaning:"n. 鸟",starred:false},
-      {english:"birth",phonetic:"/bɜːθ/",meaning:"n. 出生；诞生",starred:false},
-      {english:"birthday",phonetic:"/ˈbɜːθdeɪ/",meaning:"n. 生日",starred:false},
-      {english:"biscuit",phonetic:"/ˈbɪskɪt/",meaning:"n. 饼干",starred:false},
-      {english:"bit",phonetic:"/bɪt/",meaning:"n. 一点；小块",starred:false},
-      {english:"black",phonetic:"/blæk/",meaning:"adj.&n. 黑色（的）",starred:false},
-      {english:"blackboard",phonetic:"/ˈblækbɔːd/",meaning:"n. 黑板",starred:false},
-      {english:"bleed",phonetic:"/bliːd/",meaning:"v. 流血；失血",starred:false},
-      {english:"blind",phonetic:"/blaɪnd/",meaning:"adj. 瞎的；失明的",starred:false},
-      {english:"block",phonetic:"/blɒk/",meaning:"n. 街区；大楼；块",starred:false},
-      {english:"blood",phonetic:"/blʌd/",meaning:"n. 血",starred:false},
-      {english:"blouse",phonetic:"/blaʊz/",meaning:"n. （女士）短上衣；衬衫",starred:false},
-      {english:"blow",phonetic:"/bləʊ/",meaning:"v. 吹；刮风",starred:false},
-      {english:"blue",phonetic:"/bluː/",meaning:"n. 蓝色 adj. 蓝色的；悲伤的；沮丧的",starred:false},
-      {english:"board",phonetic:"/bɔːd/",meaning:"n. 板；木板 v. 上（船、火车、飞机等）",starred:false},
-      {english:"boat",phonetic:"/bəʊt/",meaning:"n. 小船",starred:false},
-      {english:"body",phonetic:"/ˈbɒdɪ/",meaning:"n. 身体",starred:false},
-      {english:"boil",phonetic:"/bɔɪl/",meaning:"v. 煮沸；烧开",starred:false},
-      {english:"book",phonetic:"/bʊk/",meaning:"n. 书；本子 v. 预约；预定",starred:false},
-      {english:"boring",phonetic:"/ˈbɔːrɪŋ/",meaning:"adj. 没趣的；令人厌倦的",starred:false},
-      {english:"born",phonetic:"/bɔːn/",meaning:"v. 出生 adj. 天生的",starred:false},
-      {english:"borrow",phonetic:"/ˈbɒrəʊ/",meaning:"v. 借用；借",starred:false},
-      {english:"boss",phonetic:"/bɒs/",meaning:"n. 上司；老板",starred:false},
-      {english:"both",phonetic:"/bəʊθ/",meaning:"adj.&pron. 两个都",starred:false},
-      {english:"bottle",phonetic:"/ˈbɒt(ə)l/",meaning:"n. 瓶子",starred:false},
-      {english:"bottom",phonetic:"/ˈbɒtəm/",meaning:"n. 底部；最下部",starred:false},
-      {english:"bowl",phonetic:"/bəʊl/",meaning:"n. 碗",starred:false},
-      {english:"box",phonetic:"/bɒks/",meaning:"n. 盒；箱",starred:false},
-      {english:"boy",phonetic:"/bɔɪ/",meaning:"n. 男孩",starred:false},
-      {english:"brain",phonetic:"/breɪn/",meaning:"n. 大脑",starred:false},
-      {english:"brave",phonetic:"/breɪv/",meaning:"adj. 勇敢的；无畏的",starred:false},
-      {english:"bread",phonetic:"/bred/",meaning:"n. 面包",starred:false},
-      {english:"break",phonetic:"/breɪk/",meaning:"n. 间歇；休息 v. （使）破；裂；碎；损坏",starred:false},
-      {english:"breakfast",phonetic:"/ˈbrekfəst/",meaning:"n. 早餐；早饭",starred:false},
-      {english:"breath",phonetic:"/breθ/",meaning:"n. 气息；呼吸",starred:false},
-      {english:"bridge",phonetic:"/brɪdʒ/",meaning:"n. 桥；纽带",starred:false},
-      {english:"bright",phonetic:"/braɪt/",meaning:"adv. 明亮地 adj. 明亮的；聪明的；有希望的",starred:false},
-      {english:"bring",phonetic:"/brɪŋ/",meaning:"v. 带来；取来；导致；引起",starred:false},
-      {english:"brother",phonetic:"/ˈbrʌðə(r)/",meaning:"n. 兄；弟",starred:false},
-      {english:"brown",phonetic:"/braʊn/",meaning:"adj.&n. 褐色（的）；棕色（的）",starred:false},
-      {english:"brush",phonetic:"/brʌʃ/",meaning:"v. 刷；刷净 n. 刷子",starred:false},
-      {english:"budget",phonetic:"/ˈbʌdʒɪt/",meaning:"n. 预算",starred:false},
-      {english:"build",phonetic:"/bɪld/",meaning:"v. 建筑；建造 n. 体形；体格",starred:false},
-      {english:"building",phonetic:"/ˈbɪldɪŋ/",meaning:"n. 建筑物；房子",starred:false},
-      {english:"bully",phonetic:"/ˈbʊlɪ/",meaning:"n. 仗势欺人者；横行霸道者 v. 恐吓；伤害；胁迫",starred:false},
-      {english:"burn",phonetic:"/bɜːn/",meaning:"v. 燃烧；着火；使晒黑 n. 烧伤；晒伤",starred:false},
-      {english:"bus",phonetic:"/bʌs/",meaning:"n. 公共汽车",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day5',
-    name: '中考1600词·第五组',
-    words: [
-      {english:"business",phonetic:"/ˈbɪznəs/",meaning:"n. 生意；商业",starred:false},
-      {english:"busy",phonetic:"/ˈbɪzɪ/",meaning:"adj. 忙碌的；无暇的",starred:false},
-      {english:"but",phonetic:"/bʌt/",meaning:"conj. 但是",starred:false},
-      {english:"butter",phonetic:"/ˈbʌtə(r)/",meaning:"n. 黄油；奶油",starred:false},
-      {english:"butterfly",phonetic:"/ˈbʌtəflaɪ/",meaning:"n. 蝴蝶",starred:false},
-      {english:"buy",phonetic:"/baɪ/",meaning:"v. 购买；买",starred:false},
-      {english:"by",phonetic:"/baɪ/",meaning:"prep. (表示方式)乘(交通工具)",starred:false},
-      {english:"cabbage",phonetic:"/ˈkæbɪdʒ/",meaning:"n. 卷心菜；洋白菜",starred:false},
-      {english:"cake",phonetic:"/keɪk/",meaning:"n. 蛋糕",starred:false},
-      {english:"calendar",phonetic:"/ˈkælɪndə(r)/",meaning:"n. 日历；历法；日程表",starred:false},
-      {english:"call",phonetic:"/kɔːl/",meaning:"n. 喊声，叫声；电话；通话 v. 打电话；称呼；喊，叫",starred:false},
-      {english:"calm",phonetic:"/kɑːm/",meaning:"adj. 镇静的；风平浪静的",starred:false},
-      {english:"camera",phonetic:"/ˈkæmərə/",meaning:"n. 照相机；摄影机",starred:false},
-      {english:"camp",phonetic:"/kæmp/",meaning:"v. 扎营；搭帐篷",starred:false},
-      {english:"can",phonetic:"/kæn/",meaning:"modal v. 能；会 n. 金属罐；金属容器；一罐(的量)",starred:false},
-      {english:"cancel",phonetic:"/ˈkæns(ə)l/",meaning:"v. 取消；终止",starred:false},
-      {english:"cancer",phonetic:"/ˈkænsə(r)/",meaning:"n. 癌",starred:false},
-      {english:"candle",phonetic:"/ˈkænd(ə)l/",meaning:"n. 蜡烛",starred:false},
-      {english:"candy",phonetic:"/ˈkændɪ/",meaning:"n. 糖果",starred:false},
-      {english:"cap",phonetic:"/kæp/",meaning:"n. (尤指有帽舌的) 帽子",starred:false},
-      {english:"capital",phonetic:"/ˈkæpɪt(ə)l/",meaning:"n. 首都；国都；大写字母；资本",starred:false},
-      {english:"car",phonetic:"/kɑː(r)/",meaning:"n. 小汽车；轿车",starred:false},
-      {english:"card",phonetic:"/kɑːd/",meaning:"n. 卡片；名片；纸牌",starred:false},
-      {english:"care",phonetic:"/keə(r)/",meaning:"n. 照料；照顾；小心；谨慎 v. 在意；担忧；关心",starred:false},
-      {english:"careful",phonetic:"/ˈkeəfʊl/",meaning:"adj. 小心的；慎重的",starred:false},
-      {english:"careless",phonetic:"/ˈkeəlɪs/",meaning:"adj. 粗心的；不小心的",starred:false},
-      {english:"carrot",phonetic:"/ˈkærət/",meaning:"n. 胡萝卜",starred:false},
-      {english:"carry",phonetic:"/ˈkærɪ/",meaning:"v. 拿；搬；扛；背；抱；运送；传播；承担(责任)",starred:false},
-      {english:"cartoon",phonetic:"/kɑːˈtuːn/",meaning:"n. 卡通片；动画片",starred:false},
-      {english:"case",phonetic:"/keɪs/",meaning:"n. 情况；实情",starred:false},
-      {english:"cash",phonetic:"/kæʃ/",meaning:"n. 现金；金钱；资金",starred:false},
-      {english:"cat",phonetic:"/kæt/",meaning:"n. 猫",starred:false},
-      {english:"catch",phonetic:"/kætʃ/",meaning:"v. 接住；捉住；及时赶上；得病",starred:false},
-      {english:"cause",phonetic:"/kɔːz/",meaning:"n. 原因；起因 v. 造成；引起；使发生",starred:false},
-      {english:"celebrate",phonetic:"/ˈselɪbreɪt/",meaning:"v. 庆祝；庆贺",starred:false},
-      {english:"cent",phonetic:"/sent/",meaning:"n. 分；分币",starred:false},
-      {english:"central",phonetic:"/ˈsentr(ə)l/",meaning:"adj. 中心的；中央的",starred:false},
-      {english:"centre/center",phonetic:"/ˈsentə(r)/",meaning:"n. 中心；中央",starred:false},
-      {english:"century",phonetic:"/ˈsentʃərɪ/",meaning:"n. 世纪；百年",starred:false},
-      {english:"certain",phonetic:"/ˈsɜːt(ə)n/",meaning:"adj. 某种；某事；某人；确定；无疑",starred:false},
-      {english:"chair",phonetic:"/tʃeə(r)/",meaning:"n. 椅子",starred:false},
-      {english:"chalk",phonetic:"/tʃɔːk/",meaning:"n. 粉笔",starred:false},
-      {english:"challenge",phonetic:"/ˈtʃælɪndʒ/",meaning:"v.&n. 挑战；考验",starred:false},
-      {english:"champion",phonetic:"/ˈtʃæmpɪən/",meaning:"n. 冠军；第一名；优胜者",starred:false},
-      {english:"chance",phonetic:"/tʃɑːns/",meaning:"n. 机会；可能性",starred:false},
-      {english:"change",phonetic:"/tʃeɪndʒ/",meaning:"v. 改变；变化；换乘；兑换 n. 变化；零钱",starred:false},
-      {english:"character",phonetic:"/ˈkærəktə(r)/",meaning:"n. 人物；角色；文字；字母",starred:false},
-      {english:"characteristic",phonetic:"/ˌkærəktəˈrɪstɪk/",meaning:"adj. 典型的；独特的；特有的 n. 特征；特点；品质",starred:false},
-      {english:"charity",phonetic:"/ˈtʃærətɪ/",meaning:"n. 慈善机构(或组织)",starred:false},
-      {english:"chat",phonetic:"/tʃæt/",meaning:"n.&v. 闲聊；闲谈；聊天",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day6',
-    name: '中考1600词·第六组',
-    words: [
-      {english:"cheap",phonetic:"/tʃiːp/",meaning:"adj. 便宜的；廉价的",starred:false},
-      {english:"cheat",phonetic:"/tʃiːt/",meaning:"v. 欺骗；作弊 n. 骗子",starred:false},
-      {english:"check",phonetic:"/tʃek/",meaning:"n.&v. 检查；审查 n. 支票",starred:false},
-      {english:"cheer",phonetic:"/tʃɪə(r)/",meaning:"n. 欢呼声；喝彩声 v. 欢呼；喝彩",starred:false},
-      {english:"cheese",phonetic:"/tʃiːz/",meaning:"n. 干酪；奶酪",starred:false},
-      {english:"chemistry",phonetic:"/ˈkemɪstrɪ/",meaning:"n. 化学",starred:false},
-      {english:"chess",phonetic:"/tʃes/",meaning:"n. 国际象棋",starred:false},
-      {english:"chicken",phonetic:"/ˈtʃɪkɪn/",meaning:"n. 鸡；鸡肉",starred:false},
-      {english:"child",phonetic:"/tʃaɪld/",meaning:"n. 儿童",starred:false},
-      {english:"chip",phonetic:"/tʃɪp/",meaning:"n. 碎屑；炸薯条；炸薯片；芯片",starred:false},
-      {english:"chocolate",phonetic:"/ˈtʃɒklət/",meaning:"n. 巧克力",starred:false},
-      {english:"choice",phonetic:"/tʃɔɪs/",meaning:"n. 选择；挑选",starred:false},
-      {english:"choose",phonetic:"/tʃuːz/",meaning:"v. 选择",starred:false},
-      {english:"chopsticks",phonetic:"/ˈtʃɒpstɪks/",meaning:"n. 筷子",starred:false},
-      {english:"chore",phonetic:"/tʃɔː(r)/",meaning:"n. 杂务；乏味无聊的工作",starred:false},
-      {english:"Christmas",phonetic:"/ˈkrɪsməs/",meaning:"n. 圣诞节",starred:false},
-      {english:"cinema",phonetic:"/ˈsɪnɪmə/",meaning:"n. 电影院",starred:false},
-      {english:"circle",phonetic:"/ˈsɜːk(ə)l/",meaning:"n. 圆圈 v. 圈出",starred:false},
-      {english:"citizen",phonetic:"/ˈsɪtɪz(ə)n/",meaning:"n. 公民；居民；市民",starred:false},
-      {english:"city",phonetic:"/ˈsɪtɪ/",meaning:"n. 市；城市；都市",starred:false},
-      {english:"class",phonetic:"/klɑːs/",meaning:"n. 班级；课；上课",starred:false},
-      {english:"classic",phonetic:"/ˈklæsɪk/",meaning:"n. 经典作品；名著 adj. 最优秀的；传统的",starred:false},
-      {english:"classmate",phonetic:"/ˈklɑːsmeɪt/",meaning:"n. 同班同学",starred:false},
-      {english:"classroom",phonetic:"/ˈklɑːsruːm/",meaning:"n. 教室",starred:false},
-      {english:"clean",phonetic:"/kliːn/",meaning:"v. 打扫；弄干净 adj. 干净的",starred:false},
-      {english:"clear",phonetic:"/klɪə(r)/",meaning:"adj. 清楚的；清澈的；晴朗的；清楚易懂的 v. 清理；清除",starred:false},
-      {english:"clever",phonetic:"/ˈklevə(r)/",meaning:"adj. 聪明的；聪颖的",starred:false},
-      {english:"click",phonetic:"/klɪk/",meaning:"v. 单击；点击",starred:false},
-      {english:"climate",phonetic:"/ˈklaɪmət/",meaning:"n. 气候；环境氛围；思潮",starred:false},
-      {english:"climb",phonetic:"/klaɪm/",meaning:"v. 爬",starred:false},
-      {english:"clock",phonetic:"/klɒk/",meaning:"n. 时钟",starred:false},
-      {english:"close",phonetic:"/kləʊz/",meaning:"adj. 亲密的；(在时间、空间上)接近 adv. 接近；靠近；紧挨着 v. 关闭；合上；不开放",starred:false},
-      {english:"clothes",phonetic:"/kləʊðz/",meaning:"n. 衣服；服装",starred:false},
-      {english:"cloud",phonetic:"/klaʊd/",meaning:"n. 云；云朵；阴影",starred:false},
-      {english:"cloudy",phonetic:"/ˈklaʊdɪ/",meaning:"adj. 多云的",starred:false},
-      {english:"club",phonetic:"/klʌb/",meaning:"n. 俱乐部；社团",starred:false},
-      {english:"coach",phonetic:"/kəʊtʃ/",meaning:"n. 教练；私人教师；马车；长途车",starred:false},
-      {english:"coast",phonetic:"/kəʊst/",meaning:"n. 海岸；海滨",starred:false},
-      {english:"coat",phonetic:"/kəʊt/",meaning:"n. 外套；外衣",starred:false},
-      {english:"coffee",phonetic:"/ˈkɒfɪ/",meaning:"n. 咖啡",starred:false},
-      {english:"coin",phonetic:"/kɔɪn/",meaning:"n. 硬币",starred:false},
-      {english:"cold",phonetic:"/kəʊld/",meaning:"adj. 冷的；寒冷的 n. 寒冷；感冒",starred:false},
-      {english:"collect",phonetic:"/kəˈlekt/",meaning:"v. 收集；采集",starred:false},
-      {english:"college",phonetic:"/ˈkɒlɪdʒ/",meaning:"n. 学院；大学",starred:false},
-      {english:"colour (color)",phonetic:"/ˈkʌlə(r)/",meaning:"n. 颜色 v. 给……着色；涂色",starred:false},
-      {english:"come",phonetic:"/kʌm/",meaning:"v. 来；来到",starred:false},
-      {english:"comfortable",phonetic:"/ˈkʌmftəb(ə)l/",meaning:"adj. 使人舒服的；舒适的；安逸的",starred:false},
-      {english:"common",phonetic:"/ˈkɒmən/",meaning:"adj. 普通的；常见的",starred:false},
-      {english:"communicate",phonetic:"/kəˈmjuːnɪkeɪt/",meaning:"v. 交流；沟通；传递(感情、想法等)",starred:false},
-      {english:"community",phonetic:"/kəˈmjuːnɪtɪ/",meaning:"n. 社区；社团",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day7',
-    name: '中考1600词·第七组',
-    words: [
-      {english:"company",phonetic:"/ˈkʌmpənɪ/",meaning:"n. 公司",starred:false},
-      {english:"compare",phonetic:"/kəmˈpeə(r)/",meaning:"v. 比较；对比",starred:false},
-      {english:"compete",phonetic:"/kəmˈpiːt/",meaning:"v. 竞争；对抗",starred:false},
-      {english:"competition",phonetic:"/kɒmpəˈtɪʃ(ə)n/",meaning:"n. 比赛；竞赛；竞争",starred:false},
-      {english:"complete",phonetic:"/kəmˈpliːt/",meaning:"adj. 完整的，整个的 v. 完成；把……填完整",starred:false},
-      {english:"computer",phonetic:"/kəmˈpjuːtə(r)/",meaning:"n. 计算机；电脑",starred:false},
-      {english:"concert",phonetic:"/ˈkɒnsət/",meaning:"n. 音乐会；演奏会",starred:false},
-      {english:"condition",phonetic:"/kənˈdɪʃ(ə)n/",meaning:"n. 条件；状况",starred:false},
-      {english:"confidence",phonetic:"/ˈkɒnfɪdəns/",meaning:"n. 信心；自信心",starred:false},
-      {english:"congratulation",phonetic:"/kənɡrætjʊˈleɪʃ(ə)n/",meaning:"n. 祝贺；恭贺；贺词；恭喜",starred:false},
-      {english:"connect",phonetic:"/kəˈnekt/",meaning:"v. (使)连接；与……有联系",starred:false},
-      {english:"consider",phonetic:"/kənˈsɪdə(r)/",meaning:"v. 注视；仔细考虑；顾及",starred:false},
-      {english:"continue",phonetic:"/kənˈtɪnjuː/",meaning:"v. 持续；继续存在",starred:false},
-      {english:"control",phonetic:"/kənˈtrəʊl/",meaning:"n.&v. 限制；约束；管理",starred:false},
-      {english:"convenient",phonetic:"/kənˈviːnɪənt/",meaning:"adj. 便利的；方便的",starred:false},
-      {english:"conversation",phonetic:"/kɒnvəˈseɪʃ(ə)n/",meaning:"n. 谈话；交谈",starred:false},
-      {english:"cook",phonetic:"/kʊk/",meaning:"n. 厨师 v. 做饭；烹饪",starred:false},
-      {english:"cookie",phonetic:"/ˈkʊkɪ/",meaning:"n. 曲奇饼",starred:false},
-      {english:"cool",phonetic:"/kuːl/",meaning:"adj. 凉爽的；酷的",starred:false},
-      {english:"cooperate",phonetic:"/kəʊˈɒpəreɪt/",meaning:"v. 合作；协作；协助；配合",starred:false},
-      {english:"copy",phonetic:"/ˈkɒpɪ/",meaning:"n. 副本；一本；一份；一册 v. 抄袭，模仿；复制；复印",starred:false},
-      {english:"corn",phonetic:"/kɔːn/",meaning:"n. 玉米；谷物",starred:false},
-      {english:"corner",phonetic:"/ˈkɔːnə(r)/",meaning:"n. 角落；拐角",starred:false},
-      {english:"correct",phonetic:"/kəˈrekt/",meaning:"adj. 正确的；恰当的 v. 改正；纠正",starred:false},
-      {english:"cost",phonetic:"/kɒst/",meaning:"n. 花费；价钱 v. 花费",starred:false},
-      {english:"cotton",phonetic:"/ˈkɒt(ə)n/",meaning:"n. 棉花；棉",starred:false},
-      {english:"cough",phonetic:"/kɒf/",meaning:"n.&v. 咳嗽",starred:false},
-      {english:"could",phonetic:"/kʊd/",meaning:"modal v. 能；可以",starred:false},
-      {english:"count",phonetic:"/kaʊnt/",meaning:"v. 数数",starred:false},
-      {english:"country",phonetic:"/ˈkʌntrɪ/",meaning:"n. 国；国家；农村；乡下",starred:false},
-      {english:"countryside",phonetic:"/ˈkʌntrɪsaɪd/",meaning:"n. 乡村；农村",starred:false},
-      {english:"couple",phonetic:"/ˈkʌp(ə)l/",meaning:"n. (尤指)夫妻；两人；两件事物",starred:false},
-      {english:"courage",phonetic:"/ˈkʌrɪdʒ/",meaning:"n. 勇气；勇敢",starred:false},
-      {english:"course",phonetic:"/kɔːs/",meaning:"n. 课程；进程；方针",starred:false},
-      {english:"cousin",phonetic:"/ˈkʌz(ə)n/",meaning:"n. 堂兄(弟、姊、妹)；表兄(弟、姊、妹)",starred:false},
-      {english:"cover",phonetic:"/ˈkʌvə(r)/",meaning:"n. 覆盖物；罩子；封面 v. 覆盖；遮盖",starred:false},
-      {english:"cow",phonetic:"/kaʊ/",meaning:"n. 母牛",starred:false},
-      {english:"crazy",phonetic:"/ˈkreɪzɪ/",meaning:"adj. 不理智的；疯狂的；着迷的",starred:false},
-      {english:"create",phonetic:"/krɪˈeɪt/",meaning:"v. 创造；创建",starred:false},
-      {english:"creative",phonetic:"/krɪˈeɪtɪv/",meaning:"adj. 有创造力的；创造性的",starred:false},
-      {english:"cross",phonetic:"/krɒs/",meaning:"n. 十字形记号；十字架 v. 越过；横过",starred:false},
-      {english:"crowded",phonetic:"/ˈkraʊdɪd/",meaning:"adj. 拥挤的；挤满的",starred:false},
-      {english:"cry",phonetic:"/kraɪ/",meaning:"v.&n. 哭；叫喊",starred:false},
-      {english:"cucumber",phonetic:"/ˈkjuːkʌmbə(r)/",meaning:"n. 黄瓜",starred:false},
-      {english:"culture",phonetic:"/ˈkʌltʃə(r)/",meaning:"n. 文化；文明",starred:false},
-      {english:"cup",phonetic:"/kʌp/",meaning:"n. 杯子；奖杯",starred:false},
-      {english:"curious",phonetic:"/ˈkjʊərɪəs/",meaning:"adj. 好奇的",starred:false},
-      {english:"customer",phonetic:"/ˈkʌstəmə(r)/",meaning:"n. 顾客；客户",starred:false},
-      {english:"cut",phonetic:"/kʌt/",meaning:"v. 切；砍 n. 伤口",starred:false},
-      {english:"cute",phonetic:"/kjuːt/",meaning:"adj. 可爱的；机灵的",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day8',
-    name: '中考1600词·第八组',
-    words: [
-      {english:"daily",phonetic:"/ˈdeɪlɪ/",meaning:"adj. 每日的；日常的",starred:false},
-      {english:"dance",phonetic:"/dɑːns/",meaning:"n. 舞蹈 v. 跳舞",starred:false},
-      {english:"danger",phonetic:"/ˈdeɪndʒə(r)/",meaning:"n. 危险",starred:false},
-      {english:"dangerous",phonetic:"/ˈdeɪndʒərəs/",meaning:"adj. 有危险的；不安全的",starred:false},
-      {english:"dark",phonetic:"/dɑːk/",meaning:"adj. 黑暗的；昏暗的",starred:false},
-      {english:"date",phonetic:"/deɪt/",meaning:"n. 日期；日子；约会",starred:false},
-      {english:"daughter",phonetic:"/ˈdɔːtə(r)/",meaning:"n. 女儿",starred:false},
-      {english:"day",phonetic:"/deɪ/",meaning:"n. 一天；一日；白天",starred:false},
-      {english:"dead",phonetic:"/ded/",meaning:"adj. 死的；失去生命的",starred:false},
-      {english:"deaf",phonetic:"/def/",meaning:"adj. 聋的",starred:false},
-      {english:"deal",phonetic:"/diːl/",meaning:"n. 协议；交易 v. 对付；对待",starred:false},
-      {english:"dear",phonetic:"/dɪə(r)/",meaning:"int. (表示惊奇等)哎呀！啊！ adj. 亲爱的；宝贵的",starred:false},
-      {english:"death",phonetic:"/deθ/",meaning:"n. 死；死亡",starred:false},
-      {english:"decide",phonetic:"/dɪˈsaɪd/",meaning:"v. 决定；选定",starred:false},
-      {english:"deep",phonetic:"/diːp/",meaning:"adj. 深的；纵深的",starred:false},
-      {english:"degree",phonetic:"/dɪˈɡriː/",meaning:"n. 程度；度数；(大学)学位",starred:false},
-      {english:"delicious",phonetic:"/dɪˈlɪʃəs/",meaning:"adj. 美味的；可口的",starred:false},
-      {english:"dentist",phonetic:"/ˈdentɪst/",meaning:"n. 牙科医生",starred:false},
-      {english:"depend",phonetic:"/dɪˈpend/",meaning:"v. 依靠；信赖；决定于",starred:false},
-      {english:"describe",phonetic:"/dɪˈskraɪb/",meaning:"v. 描述",starred:false},
-      {english:"desert",phonetic:"/ˈdezət/",meaning:"n. 沙漠",starred:false},
-      {english:"design",phonetic:"/dɪˈzaɪn/",meaning:"n. 设计；布局；装饰图案；打算 v. 设计；制图；构思；计划；制订；意欲",starred:false},
-      {english:"desk",phonetic:"/desk/",meaning:"n. 书桌",starred:false},
-      {english:"develop",phonetic:"/dɪˈveləp/",meaning:"v. 发展；壮大；开发；研制；冲洗(胶片)",starred:false},
-      {english:"dialogue (dialog)",phonetic:"/ˈdaɪəlɒɡ/",meaning:"n. 对话；对白",starred:false},
-      {english:"diary",phonetic:"/ˈdaɪərɪ/",meaning:"n. 日记；记事簿",starred:false},
-      {english:"dictionary",phonetic:"/ˈdɪkʃənərɪ/",meaning:"n. 词典；字典",starred:false},
-      {english:"die",phonetic:"/daɪ/",meaning:"v. 消失；灭亡；死亡",starred:false},
-      {english:"diet",phonetic:"/ˈdaɪət/",meaning:"n. 日常饮食；日常食物",starred:false},
-      {english:"difference",phonetic:"/ˈdɪfrəns/",meaning:"n. 差别；差异",starred:false},
-      {english:"different",phonetic:"/ˈdɪfrənt/",meaning:"adj. 不同的",starred:false},
-      {english:"difficult",phonetic:"/ˈdɪfɪkəlt/",meaning:"adj. 困难的；难以取悦的",starred:false},
-      {english:"dig",phonetic:"/dɪɡ/",meaning:"v. 凿(洞)；挖(土)；掘(地)",starred:false},
-      {english:"digital",phonetic:"/ˈdɪdʒɪt(ə)l/",meaning:"adj. 数字式的；数码的 n. 数字电视",starred:false},
-      {english:"dining",phonetic:"/ˈdaɪnɪŋ/",meaning:"n. 吃饭；就餐",starred:false},
-      {english:"dinner",phonetic:"/ˈdɪnə(r)/",meaning:"n. (中午或晚上吃的)正餐",starred:false},
-      {english:"direct",phonetic:"/dəˈrekt/",meaning:"adj. 直接的 v. 指挥；指导；监督；导演(电影)",starred:false},
-      {english:"director",phonetic:"/dəˈrektə(r)/",meaning:"n. 导演；负责人；经理；院长",starred:false},
-      {english:"dirty",phonetic:"/ˈdɜːtɪ/",meaning:"adj. 肮脏的",starred:false},
-      {english:"disappoint",phonetic:"/ˌdɪsəˈpɔɪnt/",meaning:"v. 使失望",starred:false},
-      {english:"disaster",phonetic:"/dɪˈzɑːstə(r)/",meaning:"n. 灾难；灾祸；灾害；不幸；祸患",starred:false},
-      {english:"discover",phonetic:"/dɪˈskʌvə(r)/",meaning:"v. 发现；发觉",starred:false},
-      {english:"discuss",phonetic:"/dɪˈskʌs/",meaning:"v. 讨论；商量",starred:false},
-      {english:"disease",phonetic:"/dɪˈziːz/",meaning:"n. 病；疾病",starred:false},
-      {english:"dish",phonetic:"/dɪʃ/",meaning:"n. 盘；碟；一道菜；盘状物",starred:false},
-      {english:"divide",phonetic:"/dɪˈvaɪd/",meaning:"v. 分开；分散",starred:false},
-      {english:"do",phonetic:"/duː/",meaning:"v.&aux v. 做，干",starred:false},
-      {english:"doctor",phonetic:"/ˈdɒktə(r)/",meaning:"n. 医生；大夫；博士",starred:false},
-      {english:"dog",phonetic:"/dɒɡ/",meaning:"n. 狗",starred:false},
-      {english:"doll",phonetic:"/dɒl/",meaning:"n. 玩偶；玩具娃娃",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day9',
-    name: '中考1600词·第九组',
-    words: [
-      {english:"dollar",phonetic:"/ˈdɒlə(r)/",meaning:"n. 元(美国、加拿大等国的货币单位)",starred:false},
-      {english:"donate",phonetic:"/dəʊˈneɪt/",meaning:"v. 捐赠；赠送；献(血)",starred:false},
-      {english:"door",phonetic:"/dɔː(r)/",meaning:"n. 门",starred:false},
-      {english:"double",phonetic:"/ˈdʌb(ə)l/",meaning:"v. 加倍，是……的两倍 adj. 两倍的；加倍的",starred:false},
-      {english:"doubt",phonetic:"/daʊt/",meaning:"v. 怀疑 n. 疑惑；疑问",starred:false},
-      {english:"down",phonetic:"/daʊn/",meaning:"prep. 沿着；向下 adv. (坐、躺、倒)下",starred:false},
-      {english:"download",phonetic:"/ˈdaʊnləʊd/",meaning:"v. 下载",starred:false},
-      {english:"dragon",phonetic:"/ˈdræɡən/",meaning:"n. 龙",starred:false},
-      {english:"drama",phonetic:"/ˈdrɑːmə/",meaning:"n. 戏；剧",starred:false},
-      {english:"draw",phonetic:"/drɔː/",meaning:"v. 画；拉；拖；提取(金钱)",starred:false},
-      {english:"dream",phonetic:"/driːm/",meaning:"n. 梦想；睡梦 v. 做梦",starred:false},
-      {english:"dress",phonetic:"/dres/",meaning:"n. 连衣裙 v. 穿衣服",starred:false},
-      {english:"drink",phonetic:"/drɪŋk/",meaning:"n. 饮料 v. 喝",starred:false},
-      {english:"drive",phonetic:"/draɪv/",meaning:"v. 开车；迫使；驱赶",starred:false},
-      {english:"driver",phonetic:"/ˈdraɪvə(r)/",meaning:"n. 司机；驾驶员",starred:false},
-      {english:"drop",phonetic:"/drɒp/",meaning:"n. 滴；水珠 v. 掉下；落下；降低；遗漏；放弃",starred:false},
-      {english:"dry",phonetic:"/draɪ/",meaning:"adj. 干的；干燥的 v. (使)变干；(把……)弄干",starred:false},
-      {english:"duck",phonetic:"/dʌk/",meaning:"n. 鸭",starred:false},
-      {english:"dumpling",phonetic:"/ˈdʌmplɪŋ/",meaning:"n. 饺子",starred:false},
-      {english:"during",phonetic:"/ˈdjʊərɪŋ/",meaning:"prep. 在……期间",starred:false},
-      {english:"duty",phonetic:"/ˈdjuːtɪ/",meaning:"n. 责任；义务；职责",starred:false},
-      {english:"each",phonetic:"/iːtʃ/",meaning:"adj.&pron. 每个；各自",starred:false},
-      {english:"eagle",phonetic:"/ˈiːɡ(ə)l/",meaning:"n. 鹰；雕",starred:false},
-      {english:"ear",phonetic:"/ɪə(r)/",meaning:"n. 耳朵",starred:false},
-      {english:"early",phonetic:"/ˈɜːlɪ/",meaning:"adj. 早期的 adv. 在早期",starred:false},
-      {english:"earth",phonetic:"/ɜːθ/",meaning:"n. 地球；土；泥；大地",starred:false},
-      {english:"earthquake",phonetic:"/ˈɜːθkweɪk/",meaning:"n. 地震",starred:false},
-      {english:"east",phonetic:"/iːst/",meaning:"adj. 东方的；东部的 adv. 向东；朝东 n. 东；东方",starred:false},
-      {english:"easy",phonetic:"/ˈiːzɪ/",meaning:"adj. 容易的；舒适的；安逸的；随和的，平易近人的",starred:false},
-      {english:"eat",phonetic:"/iːt/",meaning:"v. 吃",starred:false},
-      {english:"education",phonetic:"/edjʊˈkeɪʃ(ə)n/",meaning:"n. 教育；培养",starred:false},
-      {english:"effect",phonetic:"/ɪˈfekt/",meaning:"n. 效应；影响；结果；效果",starred:false},
-      {english:"effort",phonetic:"/ˈefət/",meaning:"n. 努力；尽力",starred:false},
-      {english:"egg",phonetic:"/eɡ/",meaning:"n. 蛋；鸡蛋；卵",starred:false},
-      {english:"either",phonetic:"/ˈaɪðə(r)/",meaning:"adv. (用于否定词组后)也",starred:false},
-      {english:"elder",phonetic:"/ˈeldə(r)/",meaning:"adj. 年纪较长的 n. 长者；长辈",starred:false},
-      {english:"electric",phonetic:"/ɪˈlektrɪk/",meaning:"adj. 电的",starred:false},
-      {english:"electronic",phonetic:"/ɪlekˈtrɒnɪk/",meaning:"adj. 电子的；电子设备的",starred:false},
-      {english:"elephant",phonetic:"/ˈelɪfənt/",meaning:"n. 大象",starred:false},
-      {english:"else",phonetic:"/els/",meaning:"adv. 别的；其他的",starred:false},
-      {english:"email",phonetic:"/ˈiːmeɪl/",meaning:"n. 电子邮件",starred:false},
-      {english:"emergency",phonetic:"/ɪˈmɜːdʒənsɪ/",meaning:"n. 突发事件；紧急情况",starred:false},
-      {english:"emperor",phonetic:"/ˈempərə(r)/",meaning:"n. 皇帝",starred:false},
-      {english:"empress",phonetic:"/ˈemprɪs/",meaning:"n. 女皇；皇后",starred:false},
-      {english:"empty",phonetic:"/ˈemptɪ/",meaning:"adj. 空的；空洞的 v. 倒空；腾空；变空",starred:false},
-      {english:"encourage",phonetic:"/ɪnˈkʌrɪdʒ/",meaning:"v. 鼓励",starred:false},
-      {english:"end",phonetic:"/end/",meaning:"n. 结尾；尽头 v. 结束",starred:false},
-      {english:"enemy",phonetic:"/ˈenɪmɪ/",meaning:"n. 敌人；仇人",starred:false},
-      {english:"energetic",phonetic:"/ˌenəˈdʒetɪk/",meaning:"adj. 精力充沛的",starred:false},
-      {english:"energy",phonetic:"/ˈenədʒɪ/",meaning:"n. 精力；能量",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day10',
-    name: '中考1600词·第十组',
-    words: [
-      {english:"engineer",phonetic:"/ˌendʒɪˈnɪə(r)/",meaning:"n. 工程师；技师",starred:false},
-      {english:"enjoy",phonetic:"/ɪnˈdʒɔɪ/",meaning:"v. 享受；喜爱",starred:false},
-      {english:"enough",phonetic:"/ɪˈnʌf/",meaning:"pron. 足够；充足 adj.&adv. 足够的(地)；充足的(地)；充分的(地)",starred:false},
-      {english:"enter",phonetic:"/ˈentə(r)/",meaning:"v. 进来；进入；报名参加",starred:false},
-      {english:"environment",phonetic:"/ɪnˈvaɪərənmənt/",meaning:"n. 环境",starred:false},
-      {english:"era",phonetic:"/ˈɪərə/",meaning:"n. 时代；年代；纪元",starred:false},
-      {english:"eraser",phonetic:"/ɪˈreɪzə(r)/",meaning:"n. 橡皮；黑板擦",starred:false},
-      {english:"especially",phonetic:"/ɪˈspeʃəlɪ/",meaning:"adv. 特别；格外；尤其",starred:false},
-      {english:"even",phonetic:"/ˈiːv(ə)n/",meaning:"adv. 甚至；连；愈加",starred:false},
-      {english:"evening",phonetic:"/ˈiːvnɪŋ/",meaning:"n. 傍晚；晚上",starred:false},
-      {english:"event",phonetic:"/ɪˈvent/",meaning:"n. 大事；公开活动；比赛项目",starred:false},
-      {english:"ever",phonetic:"/ˈevə(r)/",meaning:"adv. 曾经；在任何时候；从来",starred:false},
-      {english:"every",phonetic:"/ˈevrɪ/",meaning:"adj. 每一；每个",starred:false},
-      {english:"everybody/everyone",phonetic:"/ˈevrɪbɒdɪ/",meaning:"pron. 每人；人人；所有人",starred:false},
-      {english:"everyday",phonetic:"/ˈevrɪdeɪ/",meaning:"adj. 每天的；日常的",starred:false},
-      {english:"everything",phonetic:"/ˈevrɪθɪŋ/",meaning:"pron. 所有事物；一切",starred:false},
-      {english:"everywhere",phonetic:"/ˈevrɪweə(r)/",meaning:"adv. 到处；处处",starred:false},
-      {english:"exactly",phonetic:"/ɪɡˈzæktlɪ/",meaning:"adv. 确切地；精确地；正是如此；一点不错",starred:false},
-      {english:"exam(=examination)",phonetic:"/ɪɡˈzæm/",meaning:"n. 考试；体检",starred:false},
-      {english:"example",phonetic:"/ɪɡˈzɑːmp(ə)l/",meaning:"n. 实例；范例；榜样",starred:false},
-      {english:"excellent",phonetic:"/ˈeksələnt/",meaning:"adj. 极好的；优秀的",starred:false},
-      {english:"except",phonetic:"/ɪkˈsept/",meaning:"prep. 除……之外",starred:false},
-      {english:"excited",phonetic:"/ɪkˈsaɪtɪd/",meaning:"adj. 兴奋的；激动的",starred:false},
-      {english:"exciting",phonetic:"/ɪkˈsaɪtɪŋ/",meaning:"adj. 令人激动的",starred:false},
-      {english:"excuse",phonetic:"/ɪkˈskjuːz/",meaning:"v. 原谅；宽恕 n. 借口",starred:false},
-      {english:"exercise",phonetic:"/ˈeksəsaɪz/",meaning:"v. 锻炼；操练 n. 锻炼；运动；练习；习题",starred:false},
-      {english:"expect",phonetic:"/ɪkˈspekt/",meaning:"v. 预料；指望；认为",starred:false},
-      {english:"expensive",phonetic:"/ɪkˈspensɪv/",meaning:"adj. 昂贵的",starred:false},
-      {english:"experience",phonetic:"/ɪkˈspɪərɪəns/",meaning:"n. 经验；经历 v. 经历；遭受；体会；体验",starred:false},
-      {english:"expert",phonetic:"/ˈekspɜːt/",meaning:"n. 专家；行家；能手",starred:false},
-      {english:"explain",phonetic:"/ɪkˈspleɪn/",meaning:"v. 解释；说明",starred:false},
-      {english:"explore",phonetic:"/ɪkˈsplɔː(r)/",meaning:"v. 考察；探索；调查研究；探讨；勘探；勘查",starred:false},
-      {english:"express",phonetic:"/ɪkˈspres/",meaning:"v. 表达；表露",starred:false},
-      {english:"eye",phonetic:"/aɪ/",meaning:"n. 眼睛",starred:false},
-      {english:"face",phonetic:"/feɪs/",meaning:"n. 脸 v. 面向；面对",starred:false},
-      {english:"fact",phonetic:"/fækt/",meaning:"n. 事实；现实",starred:false},
-      {english:"factory",phonetic:"/ˈfæktərɪ/",meaning:"n. 工厂",starred:false},
-      {english:"fail",phonetic:"/feɪl/",meaning:"v. 失败；不及格；衰退",starred:false},
-      {english:"fair",phonetic:"/feə(r)/",meaning:"adj. 公正的；合理的；(肤色)白皙的 n. 展览会；商品交易会",starred:false},
-      {english:"fall",phonetic:"/fɔːl/",meaning:"v. 倒塌；落下；掉落；跌倒；发生；下降 n. 秋天",starred:false},
-      {english:"false",phonetic:"/fɔːls/",meaning:"adj. 错误的；不真实的；假的；不真诚的；不忠诚的",starred:false},
-      {english:"familiar",phonetic:"/fəˈmɪlɪə(r)/",meaning:"adj. 熟悉的；常见到的；常听说的；通晓；熟悉",starred:false},
-      {english:"family",phonetic:"/ˈfæmɪlɪ/",meaning:"n. 家；家庭；家族；子女",starred:false},
-      {english:"famous",phonetic:"/ˈfeɪməs/",meaning:"adj. 著名的；出名的",starred:false},
-      {english:"fan",phonetic:"/fæn/",meaning:"n. 迷；狂热爱好者(支持者)；风扇",starred:false},
-      {english:"fantastic",phonetic:"/fænˈtæstɪk/",meaning:"adj. 极好的；了不起的",starred:false},
-      {english:"far",phonetic:"/fɑː(r)/",meaning:"adj. 远的 adv. 远",starred:false},
-      {english:"farm",phonetic:"/fɑːm/",meaning:"n. 农场 v. 务农；种田",starred:false},
-      {english:"farmer",phonetic:"/ˈfɑːmə(r)/",meaning:"n. 农民；农场主",starred:false},
-      {english:"fashion",phonetic:"/ˈfæʃ(ə)n/",meaning:"n. 流行款式；时兴式样",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day11',
-    name: '中考1600词·第十一组',
-    words: [
-      {english:"fast",phonetic:"/fɑːst/",meaning:"adj.&adv. 快的（地）",starred:false},
-      {english:"fat",phonetic:"/fæt/",meaning:"adj. 肥胖的 n. 脂肪",starred:false},
-      {english:"father(dad)",phonetic:"/ˈfɑːðə(r)/",meaning:"n. 父亲；爸爸",starred:false},
-      {english:"favourite (favorite)",phonetic:"/ˈfeɪvərɪt/",meaning:"adj.&n. 特别喜爱的（人或事物）",starred:false},
-      {english:"fear",phonetic:"/fɪə(r)/",meaning:"v.&n. 害怕；惧怕",starred:false},
-      {english:"feed",phonetic:"/fiːd/",meaning:"v. 喂养；饲养",starred:false},
-      {english:"feel",phonetic:"/fiːl/",meaning:"v. 感到；觉得",starred:false},
-      {english:"feeling",phonetic:"/ˈfiːlɪŋ/",meaning:"n. 情感；感觉；感触",starred:false},
-      {english:"festival",phonetic:"/ˈfestɪvəl/",meaning:"n. 节日",starred:false},
-      {english:"fever",phonetic:"/ˈfiːvə(r)/",meaning:"n. 发烧",starred:false},
-      {english:"few",phonetic:"/fjuː/",meaning:"adj.&pron. 不多；很少",starred:false},
-      {english:"field",phonetic:"/fiːld/",meaning:"n. 田地；场地；牧场；领域；野外；实地",starred:false},
-      {english:"fight",phonetic:"/faɪt/",meaning:"v.&n. 打架；战斗",starred:false},
-      {english:"fill",phonetic:"/fɪl/",meaning:"v. (使)充满；装满",starred:false},
-      {english:"film",phonetic:"/fɪlm/",meaning:"n. 电影；影片；胶卷 v. 拍摄电影",starred:false},
-      {english:"final",phonetic:"/ˈfaɪn(ə)l/",meaning:"adj. 最后的 n. 决赛",starred:false},
-      {english:"find",phonetic:"/faɪnd/",meaning:"v. 找到；发现；感到",starred:false},
-      {english:"fine",phonetic:"/faɪn/",meaning:"adj. 健康的；晴朗的；美好的 n. 罚款",starred:false},
-      {english:"finger",phonetic:"/ˈfɪŋɡə(r)/",meaning:"n. 手指",starred:false},
-      {english:"finish",phonetic:"/ˈfɪnɪʃ/",meaning:"v. 完成；做好",starred:false},
-      {english:"fire",phonetic:"/ˈfaɪə(r)/",meaning:"n. 火；火灾 v. 开火；开除；点火",starred:false},
-      {english:"fireman",phonetic:"/ˈfaɪəmən/",meaning:"n. 消防队员",starred:false},
-      {english:"firework",phonetic:"/ˈfaɪəwɜːk/",meaning:"n. 烟花；烟火；烟花表演",starred:false},
-      {english:"fish",phonetic:"/fɪʃ/",meaning:"n. 鱼；鱼肉 v. 钓鱼",starred:false},
-      {english:"fit",phonetic:"/fɪt/",meaning:"v. 适合；合身；安装 adj. 健康的；适合的",starred:false},
-      {english:"fix",phonetic:"/fɪks/",meaning:"v. 修理；安装；确定；决定",starred:false},
-      {english:"flag",phonetic:"/flæɡ/",meaning:"n. 旗；旗帜",starred:false},
-      {english:"flat",phonetic:"/flæt/",meaning:"n. 公寓 adj. 平坦的；(轮胎)瘪了的",starred:false},
-      {english:"flood",phonetic:"/flʌd/",meaning:"n. 洪水；大量(的人或事物) v. 淹没；大量涌入；挤满",starred:false},
-      {english:"floor",phonetic:"/flɔː(r)/",meaning:"n. 地面；地板；楼层",starred:false},
-      {english:"flower",phonetic:"/ˈflaʊə(r)/",meaning:"n. 花",starred:false},
-      {english:"flu",phonetic:"/fluː/",meaning:"n. 流行性感冒；流感",starred:false},
-      {english:"fly",phonetic:"/flaɪ/",meaning:"v. 飞 n. 苍蝇",starred:false},
-      {english:"focus",phonetic:"/ˈfəʊkəs/",meaning:"v. 集中(注意力、精力等)于",starred:false},
-      {english:"fog",phonetic:"/fɒɡ/",meaning:"n. 雾；迷惘；困惑",starred:false},
-      {english:"folk",phonetic:"/fəʊk/",meaning:"adj. 传统民间的；民俗的 n. 人们；民间音乐",starred:false},
-      {english:"follow",phonetic:"/ˈfɒləʊ/",meaning:"v. 遵循；跟随",starred:false},
-      {english:"food",phonetic:"/fuːd/",meaning:"n. 食物",starred:false},
-      {english:"fool",phonetic:"/fuːl/",meaning:"n. 蠢人；傻瓜 v. 愚弄 adj. 傻的；愚蠢的",starred:false},
-      {english:"foot",phonetic:"/fʊt/",meaning:"n. 足；脚；英尺",starred:false},
-      {english:"football",phonetic:"/ˈfʊtbɔːl/",meaning:"n. 足球；(美式)橄榄球",starred:false},
-      {english:"for",phonetic:"/fɔː(r)/",meaning:"prep. 为了；给；对；向；往；因为；就……而言",starred:false},
-      {english:"force",phonetic:"/fɔːs/",meaning:"v. 强迫；迫使 n. 力；力量",starred:false},
-      {english:"foreign",phonetic:"/ˈfɒrən/",meaning:"adj. 外国的",starred:false},
-      {english:"forest",phonetic:"/ˈfɒrɪst/",meaning:"n. 森林",starred:false},
-      {english:"forever",phonetic:"/fərˈevə(r)/",meaning:"adv. 永远",starred:false},
-      {english:"forget",phonetic:"/fəˈɡet/",meaning:"v. 忘记；遗忘",starred:false},
-      {english:"fork",phonetic:"/fɔːk/",meaning:"n. 叉；餐叉",starred:false},
-      {english:"form",phonetic:"/fɔːm/",meaning:"n. 形式；类型；表格 v. 组成；建立；(使)形成",starred:false},
-      {english:"forward",phonetic:"/ˈfɔːwəd/",meaning:"adv. 向前；前进",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day12',
-    name: '中考1600词·第十二组',
-    words: [
-      {english:"fox",phonetic:"/fɒks/",meaning:"n. 狐狸",starred:false},
-      {english:"found",phonetic:"/faʊnd/",meaning:"v. 创建；创办；建立；兴建",starred:false},
-      {english:"free",phonetic:"/friː/",meaning:"adj. 空闲的；免费的；自由的；空着的；不受约束的",starred:false},
-      {english:"freeze",phonetic:"/friːz/",meaning:"v. 结冰；冻住；极冷",starred:false},
-      {english:"fresh",phonetic:"/freʃ/",meaning:"adj. 新鲜的；清新的",starred:false},
-      {english:"fridge(=refrigerator)",phonetic:"/frɪdʒ/",meaning:"n. 冰箱",starred:false},
-      {english:"friend",phonetic:"/frend/",meaning:"n. 朋友",starred:false},
-      {english:"friendly",phonetic:"/ˈfrendlɪ/",meaning:"adj. 友好的",starred:false},
-      {english:"friendship",phonetic:"/ˈfrendʃɪp/",meaning:"n. 友谊；友情",starred:false},
-      {english:"from",phonetic:"/frɒm/",meaning:"prep. (表示开始的时间)从……开始；离；来自",starred:false},
-      {english:"front",phonetic:"/frʌnt/",meaning:"n. 前面；前线 adj. 前面的；前部的",starred:false},
-      {english:"fruit",phonetic:"/fruːt/",meaning:"n. 水果；果实",starred:false},
-      {english:"full",phonetic:"/fʊl/",meaning:"adj. 满的；充满的；忙的；吃饱了的；完全的",starred:false},
-      {english:"fun",phonetic:"/fʌn/",meaning:"adj. 有趣的；使人快乐的 n. 乐趣；快乐",starred:false},
-      {english:"funny",phonetic:"/ˈfʌnɪ/",meaning:"adj. 奇怪的；滑稽的",starred:false},
-      {english:"future",phonetic:"/ˈfjuːtʃə(r)/",meaning:"n. 将来；未来",starred:false},
-      {english:"game",phonetic:"/ɡeɪm/",meaning:"n. 游戏；运动；比赛",starred:false},
-      {english:"garden",phonetic:"/ˈɡɑːd(ə)n/",meaning:"n. 花园；园子",starred:false},
-      {english:"gas",phonetic:"/ɡæs/",meaning:"n. 气体；煤气；天然气",starred:false},
-      {english:"gate",phonetic:"/ɡeɪt/",meaning:"n. 大门",starred:false},
-      {english:"general",phonetic:"/ˈdʒenər(ə)l/",meaning:"adj. 总的；普遍的；常规的 n. 将军",starred:false},
-      {english:"gentleman",phonetic:"/ˈdʒentlmən/",meaning:"n. 绅士；先生",starred:false},
-      {english:"geography",phonetic:"/dʒɪˈɒɡrəfɪ/",meaning:"n. 地理(学)",starred:false},
-      {english:"get",phonetic:"/ɡet/",meaning:"v. 去取(或带来)；得到",starred:false},
-      {english:"gift",phonetic:"/ɡɪft/",meaning:"n. 赠品；礼物；天赋",starred:false},
-      {english:"giraffe",phonetic:"/dʒɪˈrɑːf/",meaning:"n. 长颈鹿",starred:false},
-      {english:"girl",phonetic:"/ɡɜːl/",meaning:"n. 女孩",starred:false},
-      {english:"give",phonetic:"/ɡɪv/",meaning:"v. 提供；给",starred:false},
-      {english:"glad",phonetic:"/ɡlæd/",meaning:"adj. 高兴；愿意",starred:false},
-      {english:"glass",phonetic:"/ɡlɑːs/",meaning:"n. 玻璃杯；玻璃；(pl.)眼镜",starred:false},
-      {english:"glove",phonetic:"/ɡlʌv/",meaning:"n. (分手指的)手套",starred:false},
-      {english:"glue",phonetic:"/ɡluː/",meaning:"n. 胶水 v. (用胶水)粘合；粘贴",starred:false},
-      {english:"go",phonetic:"/ɡəʊ/",meaning:"v. 去；走",starred:false},
-      {english:"goal",phonetic:"/ɡəʊl/",meaning:"n. 球门；射门；目标",starred:false},
-      {english:"god",phonetic:"/ɡɒd/",meaning:"n. 神；上帝 (God)",starred:false},
-      {english:"gold",phonetic:"/ɡəʊld/",meaning:"n. 金子 adj. 金色的",starred:false},
-      {english:"good",phonetic:"/ɡʊd/",meaning:"adj. 好的；精通的",starred:false},
-      {english:"goodbye(bye)",phonetic:"/ɡʊdˈbaɪ/",meaning:"interj.&n. 再见；再会",starred:false},
-      {english:"government",phonetic:"/ˈɡʌvənmənt/",meaning:"n. 政府；内阁",starred:false},
-      {english:"grade",phonetic:"/ɡreɪd/",meaning:"n. 成绩等级；评分等级；年级；等级；品级 v. 给……评分；分等",starred:false},
-      {english:"graduate",phonetic:"/ˈɡrædjʊeɪt/",meaning:"v. 毕业；获得学位",starred:false},
-      {english:"grammar",phonetic:"/ˈɡræmə(r)/",meaning:"n. 语法",starred:false},
-      {english:"grandmother(grandma)",phonetic:"/ˈɡrænmʌðə(r)/",meaning:"n. (外)祖母；奶奶；外婆；姥姥",starred:false},
-      {english:"grandfather(grandpa)",phonetic:"/ˈɡrænfɑːðə(r)/",meaning:"n. (外)祖父；爷爷；外公；姥爷",starred:false},
-      {english:"grape",phonetic:"/ɡreɪp/",meaning:"n. 葡萄",starred:false},
-      {english:"grass",phonetic:"/ɡrɑːs/",meaning:"n. 草；草地",starred:false},
-      {english:"great",phonetic:"/ɡreɪt/",meaning:"adj. 美妙的；伟大的 adv. (口语)很好地",starred:false},
-      {english:"green",phonetic:"/ɡriːn/",meaning:"n. 绿色 adj. 绿色的",starred:false},
-      {english:"greet",phonetic:"/ɡriːt/",meaning:"v. 和……打招呼；迎接",starred:false},
-      {english:"grey(AmE gray)",phonetic:"/ɡreɪ/",meaning:"adj. (天空)阴沉的；昏暗的；灰色的 n. 灰色",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day13',
-    name: '中考1600词·第十三组',
-    words: [
-      {english:"ground",phonetic:"/ɡraʊnd/",meaning:"n. 地；地面",starred:false},
-      {english:"group",phonetic:"/ɡruːp/",meaning:"n. 组；群",starred:false},
-      {english:"grow",phonetic:"/ɡrəʊ/",meaning:"v. 生长；发育；种植",starred:false},
-      {english:"guard",phonetic:"/ɡɑːd/",meaning:"n. 警卫；看守 v. 守卫；保卫",starred:false},
-      {english:"guess",phonetic:"/ɡes/",meaning:"v. 猜测；估计 n. 猜测；猜想",starred:false},
-      {english:"guest",phonetic:"/ɡest/",meaning:"n. 客人；宾客",starred:false},
-      {english:"guide",phonetic:"/ɡaɪd/",meaning:"n. 导游；向导；指南；手册 v. 给某人领路；指导",starred:false},
-      {english:"guitar",phonetic:"/ɡɪˈtɑː(r)/",meaning:"n. 吉他",starred:false},
-      {english:"gun",phonetic:"/ɡʌn/",meaning:"n. 枪；炮",starred:false},
-      {english:"gym(=gymnasium)",phonetic:"/dʒɪm/",meaning:"n. 体育馆；健身房；体育活动",starred:false},
-      {english:"habit",phonetic:"/ˈhæbɪt/",meaning:"n. 习惯",starred:false},
-      {english:"hair",phonetic:"/heə(r)/",meaning:"n. 头发；毛发",starred:false},
-      {english:"half",phonetic:"/hɑːf/",meaning:"pron. 半数 n. 一半",starred:false},
-      {english:"hall",phonetic:"/hɔːl/",meaning:"n. 大厅；礼堂；走廊；门厅",starred:false},
-      {english:"hamburger",phonetic:"/ˈhæmbɜːɡə(r)/",meaning:"n. 汉堡包",starred:false},
-      {english:"hand",phonetic:"/hænd/",meaning:"n. 手；指针；帮助 v. 递；交；给",starred:false},
-      {english:"handsome",phonetic:"/ˈhænsəm/",meaning:"adj. 英俊的",starred:false},
-      {english:"hang",phonetic:"/hæŋ/",meaning:"v. 悬挂；垂下；吊；(使)挂在墙上",starred:false},
-      {english:"happen",phonetic:"/ˈhæpən/",meaning:"v. 发生；出现",starred:false},
-      {english:"happy",phonetic:"/ˈhæpɪ/",meaning:"adj. 快乐的；高兴的",starred:false},
-      {english:"hard",phonetic:"/hɑːd/",meaning:"adv. 努力地；费力地 adj. 困难的；坚硬的",starred:false},
-      {english:"hardly",phonetic:"/ˈhɑːdlɪ/",meaning:"adv. 几乎不；几乎没有",starred:false},
-      {english:"harm",phonetic:"/hɑːm/",meaning:"n.&v. 伤害；损害",starred:false},
-      {english:"hat",phonetic:"/hæt/",meaning:"n. 帽子",starred:false},
-      {english:"hate",phonetic:"/heɪt/",meaning:"v. 厌恶；讨厌；憎恨；仇恨",starred:false},
-      {english:"have",phonetic:"/hæv/",meaning:"v. 经受；经历；有；吃；喝；进行",starred:false},
-      {english:"he",phonetic:"/hiː/",meaning:"pron. 他",starred:false},
-      {english:"head",phonetic:"/hed/",meaning:"n. 头；头脑；领导人；源头 v. 朝(某方向)行进；领导",starred:false},
-      {english:"health",phonetic:"/helθ/",meaning:"n. 健康",starred:false},
-      {english:"healthy",phonetic:"/ˈhelθɪ/",meaning:"adj. 健康的；健壮的",starred:false},
-      {english:"hear",phonetic:"/hɪə(r)/",meaning:"v. 听见；听到；听；听说",starred:false},
-      {english:"heart",phonetic:"/hɑːt/",meaning:"n. 心；心脏",starred:false},
-      {english:"heat",phonetic:"/hiːt/",meaning:"n. 热；高温 v. 加热；变热",starred:false},
-      {english:"heavy",phonetic:"/ˈhevɪ/",meaning:"adj. 重的",starred:false},
-      {english:"height",phonetic:"/haɪt/",meaning:"n. 身高；高度",starred:false},
-      {english:"hello",phonetic:"/həˈləʊ/",meaning:"interj. 喂；你好",starred:false},
-      {english:"help",phonetic:"/help/",meaning:"n.&v. 帮助；援助",starred:false},
-      {english:"helpful",phonetic:"/ˈhelpfʊl/",meaning:"adj. 有帮助的；有用的",starred:false},
-      {english:"hen",phonetic:"/hen/",meaning:"n. 母鸡",starred:false},
-      {english:"her",phonetic:"/hɜː(r)/",meaning:"pron. 她(宾格)；她的",starred:false},
-      {english:"here",phonetic:"/hɪə(r)/",meaning:"adv. 在这里",starred:false},
-      {english:"hero",phonetic:"/ˈhɪərəʊ/",meaning:"n. 英雄；男主角",starred:false},
-      {english:"hers",phonetic:"/hɜːz/",meaning:"pron. 她的(名词性物主代词)",starred:false},
-      {english:"herself",phonetic:"/hɜːˈself/",meaning:"pron. 她自己",starred:false},
-      {english:"hi",phonetic:"/haɪ/",meaning:"interj. 嗨；喂",starred:false},
-      {english:"hide",phonetic:"/haɪd/",meaning:"v. 隐蔽；藏",starred:false},
-      {english:"high",phonetic:"/haɪ/",meaning:"adj.&adv. 高的（地）",starred:false},
-      {english:"hike",phonetic:"/haɪk/",meaning:"n. 远足；徒步旅行 v. 去……远足；做徒步旅行",starred:false},
-      {english:"hill",phonetic:"/hɪl/",meaning:"n. 小山；山丘；斜坡",starred:false},
-      {english:"him",phonetic:"/hɪm/",meaning:"pron. 他(he的宾格)",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day14',
-    name: '中考1600词·第十四组',
-    words: [
-      {english:"himself",phonetic:"/hɪmˈself/",meaning:"pron. 他自己",starred:false},
-      {english:"his",phonetic:"/hɪz/",meaning:"pron. 他的",starred:false},
-      {english:"history",phonetic:"/ˈhɪstərɪ/",meaning:"n. 历史",starred:false},
-      {english:"hit",phonetic:"/hɪt/",meaning:"v. (用手或器具)击；打；碰撞；撞击；击中",starred:false},
-      {english:"hobby",phonetic:"/ˈhɒbɪ/",meaning:"n. 爱好",starred:false},
-      {english:"hold",phonetic:"/həʊld/",meaning:"v. 拿着；抱住；抓住；拥有；举行；进行；容纳；包含",starred:false},
-      {english:"hole",phonetic:"/həʊl/",meaning:"n. 洞；孔；坑",starred:false},
-      {english:"holiday",phonetic:"/ˈhɒlədɪ/",meaning:"n. 假日；假期",starred:false},
-      {english:"home",phonetic:"/həʊm/",meaning:"n. 家 adv. 到家；在家",starred:false},
-      {english:"hometown",phonetic:"/ˈhəʊmtaʊn/",meaning:"n. 故乡；家乡",starred:false},
-      {english:"homework",phonetic:"/ˈhəʊmwɜːk/",meaning:"n. 家庭作业",starred:false},
-      {english:"honest",phonetic:"/ˈɒnɪst/",meaning:"adj. 诚实的；老实的",starred:false},
-      {english:"honey",phonetic:"/ˈhʌnɪ/",meaning:"n. 蜂蜜",starred:false},
-      {english:"honour (AmE honor)",phonetic:"/ˈɒnə(r)/",meaning:"n. 荣誉；荣幸；尊敬 v. 尊重；表示敬意",starred:false},
-      {english:"hope",phonetic:"/həʊp/",meaning:"n.&v. 希望",starred:false},
-      {english:"horse",phonetic:"/hɔːs/",meaning:"n. 马",starred:false},
-      {english:"hospital",phonetic:"/ˈhɒspɪt(ə)l/",meaning:"n. 医院",starred:false},
-      {english:"host",phonetic:"/həʊst/",meaning:"n. 主人；东道主；节目主持人 v. 主办；主持",starred:false},
-      {english:"hostess",phonetic:"/ˈhəʊstɪs/",meaning:"n. 女主人；女房东；(电视或广播节目的)女主持人",starred:false},
-      {english:"hot",phonetic:"/hɒt/",meaning:"adj. 热的；辛辣的",starred:false},
-      {english:"hotel",phonetic:"/həʊˈtel/",meaning:"n. 旅馆",starred:false},
-      {english:"hour",phonetic:"/ˈaʊə(r)/",meaning:"n. 小时",starred:false},
-      {english:"house",phonetic:"/haʊs/",meaning:"n. 房子",starred:false},
-      {english:"housework",phonetic:"/ˈhaʊswɜːk/",meaning:"n. 家务劳动；家务事",starred:false},
-      {english:"how",phonetic:"/haʊ/",meaning:"adv. 怎样；如何",starred:false},
-      {english:"however",phonetic:"/haʊˈevə(r)/",meaning:"adv. 然而；不过；不管多么；不管怎样；无论如何",starred:false},
-      {english:"hug",phonetic:"/hʌɡ/",meaning:"n.&v. 拥抱；搂抱",starred:false},
-      {english:"huge",phonetic:"/hjuːdʒ/",meaning:"adj. 巨大的；极多的",starred:false},
-      {english:"human",phonetic:"/ˈhjuːmən/",meaning:"adj. 人的 n. 人",starred:false},
-      {english:"humour (AmE humor)",phonetic:"/ˈhjuːmə(r)/",meaning:"n. 幽默；幽默感；感觉；心情；精神状态",starred:false},
-      {english:"hungry",phonetic:"/ˈhʌŋɡrɪ/",meaning:"adj. 饥饿的；渴求",starred:false},
-      {english:"hunt",phonetic:"/hʌnt/",meaning:"v. 打猎；猎取；猎杀",starred:false},
-      {english:"hurry",phonetic:"/ˈhʌrɪ/",meaning:"v. 赶快；匆忙 n. 匆忙",starred:false},
-      {english:"hurt",phonetic:"/hɜːt/",meaning:"v. (使)疼痛；受伤 adj. 受伤的",starred:false},
-      {english:"husband",phonetic:"/ˈhʌzbənd/",meaning:"n. 丈夫",starred:false},
-      {english:"I",phonetic:"/aɪ/",meaning:"pron. 我",starred:false},
-      {english:"ice",phonetic:"/aɪs/",meaning:"n. 冰",starred:false},
-      {english:"ice-cream",phonetic:"/ˈaɪskriːm/",meaning:"n. 冰激凌",starred:false},
-      {english:"idea",phonetic:"/aɪˈdɪə/",meaning:"n. 主意；想法",starred:false},
-      {english:"if",phonetic:"/ɪf/",meaning:"conj. 如果；是否",starred:false},
-      {english:"ill",phonetic:"/ɪl/",meaning:"adj. 有病；不舒服",starred:false},
-      {english:"illness",phonetic:"/ˈɪlnɪs/",meaning:"n. 疾病；病",starred:false},
-      {english:"imagine",phonetic:"/ɪˈmædʒɪn/",meaning:"v. 想象；设想",starred:false},
-      {english:"important",phonetic:"/ɪmˈpɔːtənt/",meaning:"adj. 重要的",starred:false},
-      {english:"impossible",phonetic:"/ɪmˈpɒsəb(ə)l/",meaning:"adj. 不可能的",starred:false},
-      {english:"improve",phonetic:"/ɪmˈpruːv/",meaning:"v. 改进；改善",starred:false},
-      {english:"in",phonetic:"/ɪn/",meaning:"prep. 在……内 adv. 在家里；在内",starred:false},
-      {english:"include",phonetic:"/ɪnˈkluːd/",meaning:"v. 包含；包括",starred:false},
-      {english:"increase",phonetic:"/ɪnˈkriːs/",meaning:"v.&n. 增加；增长",starred:false},
-      {english:"industry",phonetic:"/ˈɪndəstrɪ/",meaning:"n. 工业；行业",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day15',
-    name: '中考1600词·第十五组',
-    words: [
-      {english:"influence",phonetic:"/ˈɪnflʊəns/",meaning:"n.&v. 影响",starred:false},
-      {english:"information",phonetic:"/ɪnfəˈmeɪʃ(ə)n/",meaning:"n. 信息；消息",starred:false},
-      {english:"insect",phonetic:"/ˈɪnsekt/",meaning:"n. 昆虫",starred:false},
-      {english:"inside",phonetic:"/ɪnˈsaɪd/",meaning:"prep.&adv. 在……里面",starred:false},
-      {english:"instead",phonetic:"/ɪnˈsted/",meaning:"adv. 代替；反而；却",starred:false},
-      {english:"instruction",phonetic:"/ɪnˈstrʌkʃ(ə)n/",meaning:"n. 指示；命令；用法说明；操作指南",starred:false},
-      {english:"instrument",phonetic:"/ˈɪnstrəmənt/",meaning:"n. 仪器；工具；器械",starred:false},
-      {english:"interest",phonetic:"/ˈɪntrɪst/",meaning:"n. 兴趣；关注 v. 使感兴趣；使关注",starred:false},
-      {english:"interesting",phonetic:"/ˈɪntrɪstɪŋ/",meaning:"adj. 有趣的",starred:false},
-      {english:"international",phonetic:"/ɪntəˈnæʃən(ə)l/",meaning:"adj. 国际的",starred:false},
-      {english:"Internet",phonetic:"/ˈɪntənet/",meaning:"n. (国际)互联网；因特网",starred:false},
-      {english:"interview",phonetic:"/ˈɪntəvjuː/",meaning:"n. 面试；访谈 v. 采访",starred:false},
-      {english:"into",phonetic:"/ˈɪntuː/",meaning:"prep. 到……里面；进入",starred:false},
-      {english:"introduce",phonetic:"/ɪntrəˈdjuːs/",meaning:"v. 介绍；引见",starred:false},
-      {english:"invent",phonetic:"/ɪnˈvent/",meaning:"v. 发明；创造",starred:false},
-      {english:"invite",phonetic:"/ɪnˈvaɪt/",meaning:"v. 邀请",starred:false},
-      {english:"island",phonetic:"/ˈaɪlənd/",meaning:"n. 岛",starred:false},
-      {english:"it",phonetic:"/ɪt/",meaning:"pron. 它",starred:false},
-      {english:"its",phonetic:"/ɪts/",meaning:"pron. 它的",starred:false},
-      {english:"itself",phonetic:"/ɪtˈself/",meaning:"pron. 它自己",starred:false},
-      {english:"jacket",phonetic:"/ˈdʒækɪt/",meaning:"n. 短上衣；夹克衫",starred:false},
-      {english:"jeans",phonetic:"/dʒiːnz/",meaning:"n. 牛仔裤",starred:false},
-      {english:"job",phonetic:"/dʒɒb/",meaning:"n. 工作；职业",starred:false},
-      {english:"jog",phonetic:"/dʒɒɡ/",meaning:"v.&n. 慢跑；慢步长跑",starred:false},
-      {english:"join",phonetic:"/dʒɔɪn/",meaning:"v. 参加；加入；连接；汇合",starred:false},
-      {english:"joke",phonetic:"/dʒəʊk/",meaning:"n. 笑话；玩笑",starred:false},
-      {english:"journey",phonetic:"/ˈdʒɜːnɪ/",meaning:"n. (尤指长途)旅行；行程",starred:false},
-      {english:"joy",phonetic:"/dʒɔɪ/",meaning:"n. 愉快；高兴；乐趣",starred:false},
-      {english:"judge",phonetic:"/dʒʌdʒ/",meaning:"n. 法官；审判员；裁判员 v. 判断；断定；认为",starred:false},
-      {english:"juice",phonetic:"/dʒuːs/",meaning:"n. 果汁；饮料",starred:false},
-      {english:"jump",phonetic:"/dʒʌmp/",meaning:"v. 跳；跃 n. 跳跃；猛涨",starred:false},
-      {english:"junior",phonetic:"/ˈdʒuːnɪə(r)/",meaning:"adj. 地位(或职位、级别)低下的",starred:false},
-      {english:"just",phonetic:"/dʒʌst/",meaning:"adv. 只是；恰好；仅仅",starred:false},
-      {english:"keep",phonetic:"/kiːp/",meaning:"v. 保持；保留；饲养；继续",starred:false},
-      {english:"key",phonetic:"/kiː/",meaning:"n. 钥匙；答案；键；关键 adj. 关键的",starred:false},
-      {english:"keyboard",phonetic:"/ˈkiːbɔːd/",meaning:"n. 键盘式电子乐器；键盘",starred:false},
-      {english:"kick",phonetic:"/kɪk/",meaning:"v. 踢；踹",starred:false},
-      {english:"kid",phonetic:"/kɪd/",meaning:"n. 小孩；年轻人 v. 开玩笑；欺骗",starred:false},
-      {english:"kill",phonetic:"/kɪl/",meaning:"v. 杀死；弄死",starred:false},
-      {english:"kilo(=kilogram)",phonetic:"/ˈkiːləʊ/",meaning:"n. 千克；公斤",starred:false},
-      {english:"kilometre (AmE kilometer)",phonetic:"/ˈkɪləmiːtə(r)/",meaning:"n. 千米；公里",starred:false},
-      {english:"kind",phonetic:"/kaɪnd/",meaning:"n. 种类 adj. 体贴的；友好的",starred:false},
-      {english:"king",phonetic:"/kɪŋ/",meaning:"n. 国王；君主",starred:false},
-      {english:"kiss",phonetic:"/kɪs/",meaning:"n. 吻 v. 亲吻；接吻",starred:false},
-      {english:"kitchen",phonetic:"/ˈkɪtʃɪn/",meaning:"n. 厨房",starred:false},
-      {english:"kite",phonetic:"/kaɪt/",meaning:"n. 风筝",starred:false},
-      {english:"knee",phonetic:"/niː/",meaning:"n. 膝；膝盖",starred:false},
-      {english:"knife",phonetic:"/naɪf/",meaning:"n. 刀",starred:false},
-      {english:"knock",phonetic:"/nɒk/",meaning:"n. 敲击声；敲击 v. 敲；击",starred:false},
-      {english:"know",phonetic:"/nəʊ/",meaning:"v. 知道；了解",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day16',
-    name: '中考1600词·第十六组',
-    words: [
-      {english:"knowledge",phonetic:"/ˈnɒlɪdʒ/",meaning:"n. 知识；学问",starred:false},
-      {english:"kung fu",phonetic:"/ˌkʊŋ ˈfuː/",meaning:"n. (中国)功夫",starred:false},
-      {english:"lab(=laboratory)",phonetic:"/læb/",meaning:"n. 实验室",starred:false},
-      {english:"lady",phonetic:"/ˈleɪdɪ/",meaning:"n. 女士；女子",starred:false},
-      {english:"lake",phonetic:"/leɪk/",meaning:"n. 湖；湖泊",starred:false},
-      {english:"lamp",phonetic:"/læmp/",meaning:"n. 灯",starred:false},
-      {english:"land",phonetic:"/lænd/",meaning:"n. 陆地；大地 v. 着陆；降落",starred:false},
-      {english:"landscape",phonetic:"/ˈlændskeɪp/",meaning:"n. 风景；景色；乡村风景画",starred:false},
-      {english:"language",phonetic:"/ˈlæŋɡwɪdʒ/",meaning:"n. 语言",starred:false},
-      {english:"lantern",phonetic:"/ˈlæntən/",meaning:"n. 灯笼",starred:false},
-      {english:"laptop",phonetic:"/ˈlæptɒp/",meaning:"n. 笔记本电脑；便携式电脑",starred:false},
-      {english:"large",phonetic:"/lɑːdʒ/",meaning:"adj. 大的；大型号的",starred:false},
-      {english:"last",phonetic:"/lɑːst/",meaning:"adj. 末尾的；最后的 v. 持续",starred:false},
-      {english:"late",phonetic:"/leɪt/",meaning:"adj. 迟到",starred:false},
-      {english:"later",phonetic:"/ˈleɪtə(r)/",meaning:"adv. 以后；后来",starred:false},
-      {english:"laugh",phonetic:"/lɑːf/",meaning:"v. 笑；发笑 n. 笑声",starred:false},
-      {english:"law",phonetic:"/lɔː/",meaning:"n. 法律；法令；定律",starred:false},
-      {english:"lawyer",phonetic:"/ˈlɔːjə(r)/",meaning:"n. 律师",starred:false},
-      {english:"lay",phonetic:"/leɪ/",meaning:"v. 放置；安放；产(卵)；下(蛋)",starred:false},
-      {english:"lazy",phonetic:"/ˈleɪzɪ/",meaning:"adj. 懒散的；懒惰的",starred:false},
-      {english:"lead",phonetic:"/liːd/",meaning:"v. 带路；领路；通向；导致；过(某种生活)",starred:false},
-      {english:"leader",phonetic:"/ˈliːdə(r)/",meaning:"n. 领袖；领导者",starred:false},
-      {english:"leaf",phonetic:"/liːf/",meaning:"n. 叶；叶子",starred:false},
-      {english:"learn",phonetic:"/lɜːn/",meaning:"v. 学习；学会",starred:false},
-      {english:"least",phonetic:"/liːst/",meaning:"adv. 最小；最少 adj.&pron. 最少的；最小的",starred:false},
-      {english:"leave",phonetic:"/liːv/",meaning:"v. 离开；留下；忘了带；丢下；使保留",starred:false},
-      {english:"left",phonetic:"/left/",meaning:"adj. 左边的 adv. 向左边 n. 左边",starred:false},
-      {english:"leg",phonetic:"/leɡ/",meaning:"n. 腿",starred:false},
-      {english:"lemon",phonetic:"/ˈlemən/",meaning:"n. 柠檬",starred:false},
-      {english:"lend",phonetic:"/lend/",meaning:"v. 借出；借给",starred:false},
-      {english:"less(little的比较级)",phonetic:"/les/",meaning:"adv. 较少；较小 adj.&pron. 较少的；更少的",starred:false},
-      {english:"lesson",phonetic:"/ˈles(ə)n/",meaning:"n. 课；一节课；教训；经验",starred:false},
-      {english:"let",phonetic:"/let/",meaning:"v. 允许；让",starred:false},
-      {english:"letter",phonetic:"/ˈletə(r)/",meaning:"n. 信；函；字母",starred:false},
-      {english:"level",phonetic:"/ˈlev(ə)l/",meaning:"n. 水平",starred:false},
-      {english:"library",phonetic:"/ˈlaɪbrərɪ/",meaning:"n. 图书馆",starred:false},
-      {english:"lie",phonetic:"/laɪ/",meaning:"n.&v. 谎言；说谎 v. 存在；躺；平躺；位于",starred:false},
-      {english:"life",phonetic:"/laɪf/",meaning:"n. 生命；生活",starred:false},
-      {english:"lift",phonetic:"/lɪft/",meaning:"v. 举起；抬高 n. 电梯；搭便车",starred:false},
-      {english:"light",phonetic:"/laɪt/",meaning:"n. 光；光线；光亮；(尤指)电灯 v. 点火；点燃 adj. 明亮的；轻的",starred:false},
-      {english:"lightning",phonetic:"/ˈlaɪtnɪŋ/",meaning:"n. 闪电",starred:false},
-      {english:"like",phonetic:"/laɪk/",meaning:"prep. 像；……怎么样 v. 喜欢；喜爱",starred:false},
-      {english:"likely",phonetic:"/ˈlaɪklɪ/",meaning:"adj. 可能的；有希望的",starred:false},
-      {english:"line",phonetic:"/laɪn/",meaning:"n. 一段绳(或索、线等)；排；行；行列；电话线路",starred:false},
-      {english:"lion",phonetic:"/ˈlaɪən/",meaning:"n. 狮子",starred:false},
-      {english:"list",phonetic:"/lɪst/",meaning:"n. 名单；清单 v. 把……列表；列清单",starred:false},
-      {english:"listen",phonetic:"/ˈlɪs(ə)n/",meaning:"v. 听；倾听",starred:false},
-      {english:"literature",phonetic:"/ˈlɪtərətʃə(r)/",meaning:"n. 文学；文学作品",starred:false},
-      {english:"litter",phonetic:"/ˈlɪtə(r)/",meaning:"v. 乱扔 n. 垃圾；废弃物",starred:false},
-      {english:"little",phonetic:"/ˈlɪt(ə)l/",meaning:"adj. 小的",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day17',
-    name: '中考1600词·第十七组',
-    words: [
-      {english:"live",phonetic:"/lɪv/",meaning:"v. 生活；居住",starred:false},
-      {english:"lively",phonetic:"/ˈlaɪvlɪ/",meaning:"adj. 生气勃勃的；(色彩)鲜艳的",starred:false},
-      {english:"local",phonetic:"/ˈləʊk(ə)l/",meaning:"adj. 本地的；当地的",starred:false},
-      {english:"lock",phonetic:"/lɒk/",meaning:"n. 锁 v. 锁上；被锁住",starred:false},
-      {english:"lonely",phonetic:"/ˈləʊnlɪ/",meaning:"adj. 孤独的；荒凉的",starred:false},
-      {english:"long",phonetic:"/lɒŋ/",meaning:"adj. 长的",starred:false},
-      {english:"look",phonetic:"/lʊk/",meaning:"v. 看；看上去",starred:false},
-      {english:"lose",phonetic:"/luːz/",meaning:"v. 失去；丢失",starred:false},
-      {english:"loss",phonetic:"/lɒs/",meaning:"n. 丧失；损失；丢失；亏损；去世；逝世；失败；输",starred:false},
-      {english:"lost",phonetic:"/lɒst/",meaning:"adj. 迷路的；迷失的；失去的；丢失的；丧失的",starred:false},
-      {english:"lot",phonetic:"/lɒt/",meaning:"pron. 许多；大量",starred:false},
-      {english:"loud",phonetic:"/laʊd/",meaning:"adj. 响亮的；大声的",starred:false},
-      {english:"love",phonetic:"/lʌv/",meaning:"n.&v. 爱；喜爱",starred:false},
-      {english:"lovely",phonetic:"/ˈlʌvlɪ/",meaning:"adj. 可爱的；美丽的",starred:false},
-      {english:"low",phonetic:"/ləʊ/",meaning:"adj. 低的；矮的",starred:false},
-      {english:"luck",phonetic:"/lʌk/",meaning:"n. 运气；幸运",starred:false},
-      {english:"lunch",phonetic:"/lʌntʃ/",meaning:"n. 午餐",starred:false},
-      {english:"machine",phonetic:"/məˈʃiːn/",meaning:"n. 机器；机械装置",starred:false},
-      {english:"mad",phonetic:"/mæd/",meaning:"adj. 疯的；很生气",starred:false},
-      {english:"madam",phonetic:"/ˈmædəm/",meaning:"n. 夫人；女士",starred:false},
-      {english:"magazine",phonetic:"/mæɡəˈziːn/",meaning:"n. 杂志；期刊",starred:false},
-      {english:"magic",phonetic:"/ˈmædʒɪk/",meaning:"adj. 有魔力的",starred:false},
-      {english:"main",phonetic:"/meɪn/",meaning:"adj. 主要的；最重要的",starred:false},
-      {english:"make",phonetic:"/meɪk/",meaning:"v. 使成为；制造",starred:false},
-      {english:"mall",phonetic:"/mɔːl/",meaning:"n. 商场；购物中心",starred:false},
-      {english:"man",phonetic:"/mæn/",meaning:"n. 男人；人",starred:false},
-      {english:"manage",phonetic:"/ˈmænɪdʒ/",meaning:"v. 设法完成",starred:false},
-      {english:"manner",phonetic:"/ˈmænə(r)/",meaning:"n. 方式；方法；(pl.)礼貌；礼仪",starred:false},
-      {english:"many",phonetic:"/ˈmenɪ/",meaning:"adj.&pron. 许多",starred:false},
-      {english:"map",phonetic:"/mæp/",meaning:"n. 地图",starred:false},
-      {english:"mark",phonetic:"/mɑːk/",meaning:"n. 迹象；记号；分数 v. 标明方位；做记号；打分",starred:false},
-      {english:"market",phonetic:"/ˈmɑːkɪt/",meaning:"n. 市场；集市",starred:false},
-      {english:"marry",phonetic:"/ˈmærɪ/",meaning:"v. 结婚",starred:false},
-      {english:"master",phonetic:"/ˈmɑːstə(r)/",meaning:"v. 掌握 n. 大师；能手；主人",starred:false},
-      {english:"match",phonetic:"/mætʃ/",meaning:"v. 般配；相配；配对 n. 比赛；竞赛；火柴",starred:false},
-      {english:"material",phonetic:"/məˈtɪərɪəl/",meaning:"n. 材料；原料；布料；素材",starred:false},
-      {english:"maths(=mathematics, AmE math)",phonetic:"/mæθs/",meaning:"n. 数学",starred:false},
-      {english:"matter",phonetic:"/ˈmætə(r)/",meaning:"n. 问题；事情；物质 v. 有关系；要紧",starred:false},
-      {english:"may",phonetic:"/meɪ/",meaning:"modal v. 可以；也许；可能",starred:false},
-      {english:"maybe",phonetic:"/ˈmeɪbɪ/",meaning:"adv. 可能；大概；或许",starred:false},
-      {english:"me",phonetic:"/miː/",meaning:"pron. (I的宾格)我",starred:false},
-      {english:"meal",phonetic:"/miːl/",meaning:"n. 早(或午、晚)餐",starred:false},
-      {english:"mean",phonetic:"/miːn/",meaning:"v. 意思是；打算；意欲 adj. 小气的；刻薄的",starred:false},
-      {english:"meaning",phonetic:"/ˈmiːnɪŋ/",meaning:"n. 意义；意思",starred:false},
-      {english:"meat",phonetic:"/miːt/",meaning:"n. 肉类；(某种)食用肉",starred:false},
-      {english:"medal",phonetic:"/ˈmed(ə)l/",meaning:"n. 奖章；勋章",starred:false},
-      {english:"medical",phonetic:"/ˈmedɪk(ə)l/",meaning:"adj. 医学的；医疗的",starred:false},
-      {english:"medicine",phonetic:"/ˈmeds(ə)n/",meaning:"n. 药；医学",starred:false},
-      {english:"medium(pl.media)",phonetic:"/ˈmiːdɪəm/",meaning:"adj. 中等的；中号的 n. (传播信息的)媒介；手段；方法",starred:false},
-      {english:"meet",phonetic:"/miːt/",meaning:"v. 遇见；相逢；满足",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day18',
-    name: '中考1600词·第十八组',
-    words: [
-      {english:"meeting",phonetic:"/ˈmiːtɪŋ/",meaning:"n. 会议；集会；会面",starred:false},
-      {english:"member",phonetic:"/ˈmembə(r)/",meaning:"n. 成员；分子",starred:false},
-      {english:"mention",phonetic:"/ˈmenʃn/",meaning:"v. 提到；说到",starred:false},
-      {english:"menu",phonetic:"/ˈmenjuː/",meaning:"n. 菜单",starred:false},
-      {english:"mess",phonetic:"/mes/",meaning:"n. 杂乱；不整洁",starred:false},
-      {english:"message",phonetic:"/ˈmesɪdʒ/",meaning:"n. 消息；信息",starred:false},
-      {english:"method",phonetic:"/ˈmeθəd/",meaning:"n. 方法；措施",starred:false},
-      {english:"metre (AmE meter)",phonetic:"/ˈmiːtə(r)/",meaning:"n. 米；公尺",starred:false},
-      {english:"middle",phonetic:"/ˈmɪdl/",meaning:"n. 中间 adj. 中间的",starred:false},
-      {english:"might",phonetic:"/maɪt/",meaning:"modal v. 可能；可以",starred:false},
-      {english:"mile",phonetic:"/maɪl/",meaning:"n. 英里",starred:false},
-      {english:"milk",phonetic:"/mɪlk/",meaning:"n. 牛奶 v. 挤奶",starred:false},
-      {english:"mind",phonetic:"/maɪnd/",meaning:"n. 头脑；心思；智慧 v. 介意",starred:false},
-      {english:"mine",phonetic:"/maɪn/",meaning:"pron. 我的 n. 矿",starred:false},
-      {english:"minute",phonetic:"/ˈmɪnɪt/",meaning:"n. 分钟；一会儿；时刻",starred:false},
-      {english:"mirror",phonetic:"/ˈmɪrə(r)/",meaning:"n. 镜子",starred:false},
-      {english:"miss",phonetic:"/mɪs/",meaning:"v. 错过；怀念；思念",starred:false},
-      {english:"Miss",phonetic:"/mɪs/",meaning:"n. 小姐；女士",starred:false},
-      {english:"mistake",phonetic:"/mɪˈsteɪk/",meaning:"n. 错误；失误 v. 误会；误解；看错",starred:false},
-      {english:"mix",phonetic:"/mɪks/",meaning:"v. (使)混合，融合；配制 n. 混合；配料",starred:false},
-      {english:"mobile",phonetic:"/ˈməʊbaɪl/",meaning:"adj. 可移动的；非固定的",starred:false},
-      {english:"model",phonetic:"/ˈmɒdl/",meaning:"n. 模型；范例；模范；模特儿",starred:false},
-      {english:"modern",phonetic:"/ˈmɒdn/",meaning:"adj. 现代的；当代的",starred:false},
-      {english:"moment",phonetic:"/ˈməʊmənt/",meaning:"n. 片刻；瞬间",starred:false},
-      {english:"money",phonetic:"/ˈmʌnɪ/",meaning:"n. 钱",starred:false},
-      {english:"monkey",phonetic:"/ˈmʌŋkɪ/",meaning:"n. 猴子",starred:false},
-      {english:"month",phonetic:"/mʌnθ/",meaning:"n. 月；月份",starred:false},
-      {english:"moon",phonetic:"/muːn/",meaning:"n. 月亮",starred:false},
-      {english:"more",phonetic:"/mɔː(r)/",meaning:"adj. & pron. 更多(的)",starred:false},
-      {english:"morning",phonetic:"/ˈmɔːnɪŋ/",meaning:"n. 早晨；上午",starred:false},
-      {english:"most",phonetic:"/məʊst/",meaning:"adj., adv. & pron. 最多；大多数",starred:false},
-      {english:"mother (mum, AmE mom)",phonetic:"/ˈmʌðə(r)/",meaning:"n. 母亲；妈妈",starred:false},
-      {english:"mountain",phonetic:"/ˈmaʊntən/",meaning:"n. 高山",starred:false},
-      {english:"mouse",phonetic:"/maʊs/",meaning:"n. 老鼠；耗子；(计算机)鼠标",starred:false},
-      {english:"mouth",phonetic:"/maʊθ/",meaning:"n. 嘴；入口",starred:false},
-      {english:"move",phonetic:"/muːv/",meaning:"v. 移动；改变；转变；进步；搬家；使感动",starred:false},
-      {english:"movie",phonetic:"/ˈmuːvɪ/",meaning:"n. 电影",starred:false},
-      {english:"Mr (AmE Mr.)",phonetic:"/ˈmɪstə(r)/",meaning:"n. (用于男子的姓氏或姓名前)先生",starred:false},
-      {english:"Mrs (AmE Mrs.)",phonetic:"/ˈmɪsɪz/",meaning:"n. (用于女子的姓氏或姓名前)夫人；太太",starred:false},
-      {english:"Ms (AmE Ms.)",phonetic:"/mɪz/",meaning:"n. (用于女子的姓氏或姓名前，不指明婚否)女士",starred:false},
-      {english:"much",phonetic:"/mʌtʃ/",meaning:"adj. & pron. 许多；大量",starred:false},
-      {english:"museum",phonetic:"/mjuˈziːəm/",meaning:"n. 博物馆",starred:false},
-      {english:"music",phonetic:"/ˈmjuːzɪk/",meaning:"n. 音乐；乐曲",starred:false},
-      {english:"must",phonetic:"/mʌst/",meaning:"modal v. 必须",starred:false},
-      {english:"mutton",phonetic:"/ˈmʌtn/",meaning:"n. 羊肉",starred:false},
-      {english:"my",phonetic:"/maɪ/",meaning:"pron. 我的",starred:false},
-      {english:"myself",phonetic:"/maɪˈself/",meaning:"pron. 我自己；我本人",starred:false},
-      {english:"name",phonetic:"/neɪm/",meaning:"n. 名字；名称 v. 给……命名",starred:false},
-      {english:"narrow",phonetic:"/ˈnærəʊ/",meaning:"adj. 狭窄的；目光短浅的 v. 使窄小；变窄；缩小",starred:false},
-      {english:"nation",phonetic:"/ˈneɪʃn/",meaning:"n. 国家；民族；国民",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day19',
-    name: '中考1600词·第十九组',
-    words: [
-      {english:"nature",phonetic:"/ˈneɪtʃə(r)/",meaning:"n. 自然界；大自然；本性",starred:false},
-      {english:"near",phonetic:"/nɪə(r)/",meaning:"prep. 在……附近；接近",starred:false},
-      {english:"nearly",phonetic:"/ˈnɪəlɪ/",meaning:"adv. 几乎",starred:false},
-      {english:"necessary",phonetic:"/ˈnesəsərɪ/",meaning:"adj. 必需的；必要的",starred:false},
-      {english:"neck",phonetic:"/nek/",meaning:"n. 颈；脖子",starred:false},
-      {english:"need",phonetic:"/niːd/",meaning:"v. 需要 n. 需要；必须",starred:false},
-      {english:"negative",phonetic:"/ˈneɡətɪv/",meaning:"adj. 坏的；消极的",starred:false},
-      {english:"neighbour (AmE neighbor)",phonetic:"/ˈneɪbə(r)/",meaning:"n. 邻居",starred:false},
-      {english:"neither",phonetic:"/ˈnaɪðə(r)/",meaning:"adv. 也不 pron. 两者都不",starred:false},
-      {english:"nervous",phonetic:"/ˈnɜːvəs/",meaning:"adj. 焦虑的；担忧的",starred:false},
-      {english:"never",phonetic:"/ˈnevə(r)/",meaning:"adv. 绝不；从不",starred:false},
-      {english:"new",phonetic:"/njuː/",meaning:"adj. 新的；新买的",starred:false},
-      {english:"news",phonetic:"/njuːz/",meaning:"n. 新闻；新闻报道",starred:false},
-      {english:"newspaper",phonetic:"/ˈnjuːzpeɪpə(r)/",meaning:"n. 报纸",starred:false},
-      {english:"next",phonetic:"/nekst/",meaning:"adj. & n. 下一个(的)；接下来(的)",starred:false},
-      {english:"nice",phonetic:"/naɪs/",meaning:"adj. 令人愉快的；友好的",starred:false},
-      {english:"night",phonetic:"/naɪt/",meaning:"n. 夜；夜晚",starred:false},
-      {english:"no",phonetic:"/nəʊ/",meaning:"adv. & adj. 不；没有；不是",starred:false},
-      {english:"nobody",phonetic:"/ˈnəʊbədɪ/",meaning:"n. 小人物 pron. 没有人",starred:false},
-      {english:"nod",phonetic:"/nɒd/",meaning:"v. 点头",starred:false},
-      {english:"noise",phonetic:"/nɔɪz/",meaning:"n. 声音；噪音",starred:false},
-      {english:"none",phonetic:"/nʌn/",meaning:"pron. 没有一个；毫无",starred:false},
-      {english:"noodle",phonetic:"/ˈnuːdl/",meaning:"n. 面条",starred:false},
-      {english:"noon",phonetic:"/nuːn/",meaning:"n. 中午；正午",starred:false},
-      {english:"nor",phonetic:"/nɔː(r)/",meaning:"conj. & adv. 也不",starred:false},
-      {english:"normal",phonetic:"/ˈnɔːml/",meaning:"n. 常态；通常标准 adj. 正常的；一般的",starred:false},
-      {english:"north",phonetic:"/nɔːθ/",meaning:"adj. 北方的 n. 北；北方",starred:false},
-      {english:"nose",phonetic:"/nəʊz/",meaning:"n. 鼻子",starred:false},
-      {english:"not",phonetic:"/nɒt/",meaning:"adv. 不；没有",starred:false},
-      {english:"note",phonetic:"/nəʊt/",meaning:"n. 便条；笔记；记录；音符 v. 注意；留意；指出",starred:false},
-      {english:"notebook",phonetic:"/ˈnəʊtbʊk/",meaning:"n. 笔记本；笔记本电脑",starred:false},
-      {english:"nothing",phonetic:"/ˈnʌθɪŋ/",meaning:"pron. 没有什么；没有一件东西",starred:false},
-      {english:"notice",phonetic:"/ˈnəʊtɪs/",meaning:"n. 通知；通告；注意 v. 意识到；注意到",starred:false},
-      {english:"now",phonetic:"/naʊ/",meaning:"adv. 现在；目前",starred:false},
-      {english:"novel",phonetic:"/ˈnɒvl/",meaning:"n. (长篇)小说 adj. 新颖的；与众不同的；珍奇的",starred:false},
-      {english:"number",phonetic:"/ˈnʌmbə(r)/",meaning:"n. 数字；号码 v. 标号；给……编号",starred:false},
-      {english:"nurse",phonetic:"/nɜːs/",meaning:"n. 护士",starred:false},
-      {english:"object",phonetic:"/ˈɒbdʒɪkt/",meaning:"n. 物品；物体；目标",starred:false},
-      {english:"ocean",phonetic:"/ˈəʊʃn/",meaning:"n. 大海；海洋",starred:false},
-      {english:"o'clock",phonetic:"/əˈklɒk/",meaning:"adv. (表示整点)……点钟",starred:false},
-      {english:"of",phonetic:"/ɒv/",meaning:"prep. 属于(某人或某物)",starred:false},
-      {english:"off",phonetic:"/ɒf/",meaning:"prep. & adv. 离开(某处)",starred:false},
-      {english:"offer",phonetic:"/ˈɒfə(r)/",meaning:"n. 主动提议；出价 v. 主动提出；自愿给予",starred:false},
-      {english:"office",phonetic:"/ˈɒfɪs/",meaning:"n. 办公室",starred:false},
-      {english:"officer",phonetic:"/ˈɒfɪsə(r)/",meaning:"n. 军官；官员",starred:false},
-      {english:"often",phonetic:"/ˈɒfn/",meaning:"adv. 时常；常常",starred:false},
-      {english:"oil",phonetic:"/ɔɪl/",meaning:"n. 燃油；食用油；石油",starred:false},
-      {english:"OK",phonetic:"/ˌəʊˈkeɪ/",meaning:"interj. & adv. 好；可以",starred:false},
-      {english:"old",phonetic:"/əʊld/",meaning:"adj. 年老的；旧的",starred:false},
-      {english:"Olympic",phonetic:"/əˈlɪmpɪk/",meaning:"adj. 奥林匹克运动会的",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day20',
-    name: '中考1600词·第二十组',
-    words: [
-      {english:"on",phonetic:"/ɒn/",meaning:"prep. 在……上",starred:false},
-      {english:"once",phonetic:"/wʌns/",meaning:"adv. 一次；曾经 conj. 一旦",starred:false},
-      {english:"onion",phonetic:"/ˈʌnjən/",meaning:"n. 洋葱",starred:false},
-      {english:"online",phonetic:"/ˌɒnˈlaɪn/",meaning:"adj. & adv. 在线（的）",starred:false},
-      {english:"only",phonetic:"/ˈəʊnlɪ/",meaning:"adj. 仅有的 adv. 仅；只",starred:false},
-      {english:"open",phonetic:"/ˈəʊpən/",meaning:"adj. 敞开的；露天的 v. 开；打开",starred:false},
-      {english:"opera",phonetic:"/ˈɒprə/",meaning:"n. 歌剧；歌剧剧本",starred:false},
-      {english:"operate",phonetic:"/ˈɒpəreɪt/",meaning:"v. 运转；工作；操作",starred:false},
-      {english:"opinion",phonetic:"/əˈpɪnjən/",meaning:"n. 意见；想法；看法",starred:false},
-      {english:"opposite",phonetic:"/ˈɒpəzɪt/",meaning:"adj. 相反的；对面的；另一边的 prep. 在……对面",starred:false},
-      {english:"or",phonetic:"/ɔː(r)/",meaning:"conj. 或者；也不",starred:false},
-      {english:"orange",phonetic:"/ˈɒrɪndʒ/",meaning:"n. 橙子；柑橘；橙红色 adj. 橙红色的；橘黄色的",starred:false},
-      {english:"order",phonetic:"/ˈɔːdə(r)/",meaning:"n. & v. 命令；点菜；顺序",starred:false},
-      {english:"organise (AmE organize)",phonetic:"/ˈɔːɡənaɪz/",meaning:"v. 组织；筹备",starred:false},
-      {english:"other",phonetic:"/ˈʌðə(r)/",meaning:"pron. 另外的人（或物） adj. 另外的；其他的",starred:false},
-      {english:"our",phonetic:"/ˈaʊə(r)/",meaning:"pron. 我们的",starred:false},
-      {english:"ours",phonetic:"/ˈaʊəz/",meaning:"pron. 我们的",starred:false},
-      {english:"ourselves",phonetic:"/ˌaʊəˈselvz/",meaning:"pron. 我们自己",starred:false},
-      {english:"out",phonetic:"/aʊt/",meaning:"adv. 在外；熄灭",starred:false},
-      {english:"outside",phonetic:"/ˌaʊtˈsaɪd/",meaning:"adj. 外面的 adv. 在外面",starred:false},
-      {english:"oven",phonetic:"/ˈʌvn/",meaning:"n. 烤箱；烤炉",starred:false},
-      {english:"over",phonetic:"/ˈəʊvə(r)/",meaning:"prep. 超过；在……上方",starred:false},
-      {english:"own",phonetic:"/əʊn/",meaning:"adj. & pron. 自己的；本人 v. 拥有；有",starred:false},
-      {english:"pack",phonetic:"/pæk/",meaning:"v. 包装；装（箱） n. 纸包",starred:false},
-      {english:"packet",phonetic:"/ˈpækɪt/",meaning:"n. 小包装纸袋；小件包裹",starred:false},
-      {english:"page",phonetic:"/peɪdʒ/",meaning:"n. 页；面；张；页面",starred:false},
-      {english:"pain",phonetic:"/peɪn/",meaning:"n. 痛苦；疼痛；苦恼",starred:false},
-      {english:"paint",phonetic:"/peɪnt/",meaning:"n. 油漆；绘画颜料 v. 用颜料画；在……上刷油漆",starred:false},
-      {english:"pair",phonetic:"/peə(r)/",meaning:"n. 一双；一对",starred:false},
-      {english:"palace",phonetic:"/ˈpæləs/",meaning:"n. 王宫；宫殿",starred:false},
-      {english:"pale",phonetic:"/peɪl/",meaning:"adj. 苍白的；灰白的",starred:false},
-      {english:"pancake",phonetic:"/ˈpænkeɪk/",meaning:"n. 烙饼；薄饼",starred:false},
-      {english:"panda",phonetic:"/ˈpændə/",meaning:"n. 熊猫",starred:false},
-      {english:"paper",phonetic:"/ˈpeɪpə(r)/",meaning:"n. 纸；纸张；报纸；文件；试卷；论文",starred:false},
-      {english:"paragraph",phonetic:"/ˈpærəɡrɑːf/",meaning:"n. 段；段落",starred:false},
-      {english:"pardon",phonetic:"/ˈpɑːdn/",meaning:"n. 原谅 interj. 请再说一遍",starred:false},
-      {english:"parent",phonetic:"/ˈpeərənt/",meaning:"n. 父（母）亲",starred:false},
-      {english:"park",phonetic:"/pɑːk/",meaning:"n. 公园；专用区；园区 v. 停（车）；泊（车）",starred:false},
-      {english:"part",phonetic:"/pɑːt/",meaning:"n. 部分；成分；角色；部件；零件 v. 离开；分开",starred:false},
-      {english:"partner",phonetic:"/ˈpɑːtnə(r)/",meaning:"n. 搭档；同伴",starred:false},
-      {english:"party",phonetic:"/ˈpɑːtɪ/",meaning:"n. 聚会；党派",starred:false},
-      {english:"pass",phonetic:"/pɑːs/",meaning:"v. 给；递；走过；通过",starred:false},
-      {english:"passage",phonetic:"/ˈpæsɪdʒ/",meaning:"n. 章节；段落；通道",starred:false},
-      {english:"passenger",phonetic:"/ˈpæsɪndʒə(r)/",meaning:"n. 乘客；旅客",starred:false},
-      {english:"passport",phonetic:"/ˈpɑːspɔːt/",meaning:"n. 护照",starred:false},
-      {english:"past",phonetic:"/pɑːst/",meaning:"adj. 过去的 n. 过去；昔日 prep. 晚于；在……之后",starred:false},
-      {english:"patient",phonetic:"/ˈpeɪʃnt/",meaning:"adj. 有耐心的 n. 病人",starred:false},
-      {english:"pay",phonetic:"/peɪ/",meaning:"v. 付费；付代价 n. 工资",starred:false},
-      {english:"P.E. (=physical education)",phonetic:"/ˌpiː ˈiː/",meaning:"n. 体育",starred:false},
-      {english:"peace",phonetic:"/piːs/",meaning:"n. 和平",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day21',
-    name: '中考1600词·第二十一组',
-    words: [
-      {english:"pear",phonetic:"/peə(r)/",meaning:"n. 梨",starred:false},
-      {english:"pen",phonetic:"/pen/",meaning:"n. 钢笔；笔",starred:false},
-      {english:"pencil",phonetic:"/ˈpensl/",meaning:"n. 铅笔",starred:false},
-      {english:"penguin",phonetic:"/ˈpeŋɡwɪn/",meaning:"n. 企鹅",starred:false},
-      {english:"people",phonetic:"/ˈpiːpl/",meaning:"n. 人；人们；人民",starred:false},
-      {english:"pepper",phonetic:"/ˈpepə(r)/",meaning:"n. 胡椒粉；柿子椒",starred:false},
-      {english:"per cent (AmE percent)",phonetic:"/pə ˈsent/",meaning:"n. 百分之……",starred:false},
-      {english:"perfect",phonetic:"/ˈpɜːfɪkt/",meaning:"adj. 完美的；完全的",starred:false},
-      {english:"perform",phonetic:"/pəˈfɔːm/",meaning:"v. 表演；执行",starred:false},
-      {english:"perhaps",phonetic:"/pəˈhæps/",meaning:"adv. 可能；大概；也许",starred:false},
-      {english:"period",phonetic:"/ˈpɪərɪəd/",meaning:"n. 一段时间；时期",starred:false},
-      {english:"person",phonetic:"/ˈpɜːsn/",meaning:"n. 人",starred:false},
-      {english:"personal",phonetic:"/ˈpɜːsənl/",meaning:"adj. 个人的；私人的",starred:false},
-      {english:"pet",phonetic:"/pet/",meaning:"n. 宠物",starred:false},
-      {english:"phone",phonetic:"/fəʊn/",meaning:"n. 电话；电话机 v. 打电话",starred:false},
-      {english:"photo (=photograph)",phonetic:"/ˈfəʊtəʊ/",meaning:"n. 照片",starred:false},
-      {english:"physics",phonetic:"/ˈfɪzɪks/",meaning:"n. 物理学",starred:false},
-      {english:"piano",phonetic:"/piˈænəʊ/",meaning:"n. 钢琴",starred:false},
-      {english:"pick",phonetic:"/pɪk/",meaning:"v. 采；摘；选择；挑选",starred:false},
-      {english:"picnic",phonetic:"/ˈpɪknɪk/",meaning:"n. & v. 野餐",starred:false},
-      {english:"picture",phonetic:"/ˈpɪktʃə(r)/",meaning:"n. 图画；照片",starred:false},
-      {english:"pie",phonetic:"/paɪ/",meaning:"n. 馅饼",starred:false},
-      {english:"piece",phonetic:"/piːs/",meaning:"n. 片；块；段；一篇；一首",starred:false},
-      {english:"pig",phonetic:"/pɪɡ/",meaning:"n. 猪",starred:false},
-      {english:"pill",phonetic:"/pɪl/",meaning:"n. 药丸；药片",starred:false},
-      {english:"pilot",phonetic:"/ˈpaɪlət/",meaning:"n. 飞行员",starred:false},
-      {english:"ping-pong",phonetic:"/ˈpɪŋ pɒŋ/",meaning:"n. 乒乓球运动",starred:false},
-      {english:"pink",phonetic:"/pɪŋk/",meaning:"adj. 粉红色的 n. 粉红色",starred:false},
-      {english:"pioneer",phonetic:"/ˌpaɪəˈnɪə(r)/",meaning:"n. 先锋；先驱",starred:false},
-      {english:"pity",phonetic:"/ˈpɪtɪ/",meaning:"n. 怜悯；遗憾 v. 同情",starred:false},
-      {english:"pizza",phonetic:"/ˈpiːtsə/",meaning:"n. 比萨饼；意大利饼",starred:false},
-      {english:"place",phonetic:"/pleɪs/",meaning:"n. 地点；位置；名次 v. 放置；安放；安置",starred:false},
-      {english:"plan",phonetic:"/plæn/",meaning:"n. & v. 计划；打算",starred:false},
-      {english:"plane",phonetic:"/pleɪn/",meaning:"n. 飞机",starred:false},
-      {english:"planet",phonetic:"/ˈplænɪt/",meaning:"n. 行星",starred:false},
-      {english:"plant",phonetic:"/plɑːnt/",meaning:"v. 种植 n. 植物；发电厂",starred:false},
-      {english:"plastic",phonetic:"/ˈplæstɪk/",meaning:"adj. 塑料的 n. 塑料",starred:false},
-      {english:"plate",phonetic:"/pleɪt/",meaning:"n. 盘子；碟子；（刻有名字等的）金属牌子；车牌",starred:false},
-      {english:"play",phonetic:"/pleɪ/",meaning:"v. 参加（比赛或运动）；玩耍；戏剧",starred:false},
-      {english:"playground",phonetic:"/ˈpleɪɡraʊnd/",meaning:"n. 操场；运动场",starred:false},
-      {english:"please",phonetic:"/pliːz/",meaning:"interj. 请 v. 使高兴；使满意",starred:false},
-      {english:"pleasure",phonetic:"/ˈpleʒə(r)/",meaning:"n. 高兴；愉快",starred:false},
-      {english:"plenty",phonetic:"/ˈplentɪ/",meaning:"pron. 大量；众多",starred:false},
-      {english:"p.m./pm/P.M./PM",phonetic:"/ˌpiː ˈem/",meaning:"n. 下午；午后",starred:false},
-      {english:"pocket",phonetic:"/ˈpɒkɪt/",meaning:"n. 衣袋；口袋 v. 把……放进衣袋",starred:false},
-      {english:"poem",phonetic:"/ˈpəʊɪm/",meaning:"n. 诗；韵文",starred:false},
-      {english:"poet",phonetic:"/ˈpəʊɪt/",meaning:"n. 诗人",starred:false},
-      {english:"point",phonetic:"/pɔɪnt/",meaning:"v. 指；指向 n. 得分；点",starred:false},
-      {english:"police",phonetic:"/pəˈliːs/",meaning:"n. 警察",starred:false},
-      {english:"policeman",phonetic:"/pəˈliːsmən/",meaning:"n. 男警察",starred:false}
-    ]
-  },
-  {
-    id: 'builtin_day22',
-    name: '中考1600词·第二十二组',
-    words: [
-      {english:"policewoman",phonetic:"/pəˈliːswʊmən/",meaning:"n. 女警察",starred:false},
-      {english:"polite",phonetic:"/pəˈlaɪt/",meaning:"adj. 有礼貌的；客气的",starred:false},
-      {english:"pollute",phonetic:"/pəˈluːt/",meaning:"v. 污染",starred:false},
-      {english:"pool",phonetic:"/puːl/",meaning:"n. 游泳池；水池",starred:false},
-      {english:"poor",phonetic:"/pʊə(r)/",meaning:"adj. 贫穷的；清贫的；可怜的；劣质的；不擅长的",starred:false},
-      {english:"popular",phonetic:"/ˈpɒpjələ(r)/",meaning:"adj. 受欢迎的；流行的",starred:false},
-      {english:"population",phonetic:"/ˌpɒpjuˈleɪʃn/",meaning:"n. 人口；人口数量",starred:false},
-      {english:"pork",phonetic:"/pɔːk/",meaning:"n. 猪肉",starred:false},
-      {english:"porridge",phonetic:"/ˈpɒrɪdʒ/",meaning:"n. 粥；面糊",starred:false},
-      {english:"position",phonetic:"/pəˈzɪʃn/",meaning:"n. 位置；姿势；职位",starred:false},
-      {english:"positive",phonetic:"/ˈpɒzətɪv/",meaning:"adj. 积极乐观的；自信的",starred:false},
-      {english:"possible",phonetic:"/ˈpɒsəbl/",meaning:"adj. 可能存在或发生的；可能的",starred:false},
-      {english:"post",phonetic:"/pəʊst/",meaning:"n. 邮政；邮寄；邮件 v. 投寄；邮寄",starred:false},
-      {english:"postcard",phonetic:"/ˈpəʊstkɑːd/",meaning:"n. 明信片",starred:false},
-      {english:"postman",phonetic:"/ˈpəʊstmən/",meaning:"n. 邮递员",starred:false},
-      {english:"pot",phonetic:"/pɒt/",meaning:"n. 锅；罐；壶",starred:false},
-      {english:"potato",phonetic:"/pəˈteɪtəʊ/",meaning:"n. 土豆；马铃薯",starred:false},
-      {english:"pound",phonetic:"/paʊnd/",meaning:"n. 磅（重量单位）；英镑",starred:false},
-      {english:"pour",phonetic:"/pɔː(r)/",meaning:"v. 倒出；倾倒；斟；下大雨",starred:false},
-      {english:"power",phonetic:"/ˈpaʊə(r)/",meaning:"n. 权力；力量；能量",starred:false},
-      {english:"practice",phonetic:"/ˈpræktɪs/",meaning:"v. & n. 练习",starred:false},
-      {english:"praise",phonetic:"/preɪz/",meaning:"n. & v. 赞扬；表扬",starred:false},
-      {english:"prefer",phonetic:"/prɪˈfɜː(r)/",meaning:"v. 更喜欢",starred:false},
-      {english:"prepare",phonetic:"/prɪˈpeə(r)/",meaning:"v. 使做好准备；防范；预备（饭菜）；做（饭）；调制",starred:false},
-      {english:"present",phonetic:"/ˈpreznt/",meaning:"n. 现在；礼物 adj. 现在的",starred:false},
-      {english:"president",phonetic:"/ˈprezɪdənt/",meaning:"n. 总统；主席；负责人",starred:false},
-      {english:"press",phonetic:"/pres/",meaning:"v. 压；挤；按",starred:false},
-      {english:"pressure",phonetic:"/ˈpreʃə(r)/",meaning:"n. 压力；挤压 v. 强迫",starred:false},
-      {english:"pretty",phonetic:"/ˈprɪtɪ/",meaning:"adj. 漂亮的；赏心悦目的；动人的 adv. 相当；很",starred:false},
-      {english:"price",phonetic:"/praɪs/",meaning:"n. 价格",starred:false},
-      {english:"pride",phonetic:"/praɪd/",meaning:"n. 自豪；骄傲",starred:false},
-      {english:"primary",phonetic:"/ˈpraɪmərɪ/",meaning:"adj. 最初的；最早的",starred:false},
-      {english:"prince",phonetic:"/prɪns/",meaning:"n. 王子",starred:false},
-      {english:"princess",phonetic:"/ˌprɪnˈses/",meaning:"n. 公主；王妃",starred:false},
-      {english:"print",phonetic:"/prɪnt/",meaning:"v. 打印；印刷",starred:false},
-      {english:"private",phonetic:"/ˈpraɪvət/",meaning:"adj. 私人的；私密的",starred:false},
-      {english:"prize",phonetic:"/praɪz/",meaning:"n. 奖；奖金；奖品",starred:false},
-      {english:"probably",phonetic:"/ˈprɒbəblɪ/",meaning:"adv. 很可能；大概",starred:false},
-      {english:"problem",phonetic:"/ˈprɒbləm/",meaning:"n. 问题；难题",starred:false},
-      {english:"produce",phonetic:"/prəˈdjuːs/",meaning:"v. 生产；制造；出产",starred:false},
-      {english:"product",phonetic:"/ˈprɒdʌkt/",meaning:"n. 产品；制品",starred:false},
-      {english:"programme (AmE program)",phonetic:"/ˈprəʊɡræm/",meaning:"n. 节目；计划；方案；课程；程序",starred:false},
-      {english:"progress",phonetic:"/ˈprəʊɡres/",meaning:"n. & v. 进步；进展",starred:false},
-      {english:"project",phonetic:"/ˈprɒdʒekt/",meaning:"n. 项目；工程；计划",starred:false},
-      {english:"promise",phonetic:"/ˈprɒmɪs/",meaning:"n. 承诺；诺言 v. 许诺；承诺",starred:false},
-      {english:"pronounce",phonetic:"/prəˈnaʊns/",meaning:"v. 发音",starred:false},
-      {english:"proper",phonetic:"/ˈprɒpə(r)/",meaning:"adj. 恰当的；正确的",starred:false},
-      {english:"protect",phonetic:"/prəˈtekt/",meaning:"v. 保护；防护",starred:false},
-      {english:"proud",phonetic:"/praʊd/",meaning:"adj. 自豪的；骄傲的",starred:false},
-      {english:"prove",phonetic:"/pruːv/",meaning:"v. 证明；证实",starred:false}
-    ]
-  }
-];
+  (function() {
+    'use strict';
+    const APP_NAME = '语文背诵朗读卡';
+    const VERSION = '1.0';
+    const STORAGE_KEY = 'chineseReadingCards_v1';
 
-const PAGE_SIZE = 6;
-let historyPage = 1;
-const PAGE_STORAGE_KEY = 'wordCardHistoryPage_v1';
+    let records = [];
+    let currentReaderRecord = null;
+    let currentSentenceIndex = 0;
+    let sentences = [];
+    let isReading = false;
+    let utterance = null;
+    let speechSynth = window.speechSynthesis || null;
+    let speechRate = 1.0;
+    let isSpeechAvailable = !!speechSynth;
+    let speechTimeout = null;
+    let sentenceSpans = [];
 
-let batches=[],currentBatchId=null,currentIndex=0,isStarredOnly=false,isDictationMode=false,continuousReading=false,readAbortFlag=false,readTimeoutId=null;
-let speakSeq=0;
-let originalOrders={};
-let shuffledState={};
-const STORAGE_KEY='wordCardBatches_v1';
-const pageInput=document.getElementById('pageInput'),pageStudy=document.getElementById('pageStudy');
-const inputTextarea=document.getElementById('inputTextarea'),previewArea=document.getElementById('previewArea');
-const historyList=document.getElementById('historyList'),batchNameDisplay=document.getElementById('batchNameDisplay');
-const progressText=document.getElementById('progressText'),starStatus=document.getElementById('starStatus');
-const wordEn=document.getElementById('wordEn'),wordPhonetic=document.getElementById('wordPhonetic'),wordMeaning=document.getElementById('wordMeaning');
-const dictationArea=document.getElementById('dictationArea'),dictationInput=document.getElementById('dictationInput'),dictationResult=document.getElementById('dictationResult');
-const toastMessage=document.getElementById('toastMessage');
-const confirmModal=document.getElementById('confirmModal'),confirmTitle=document.getElementById('confirmTitle'),confirmMessage=document.getElementById('confirmMessage'),confirmCancel=document.getElementById('confirmCancel'),confirmOk=document.getElementById('confirmOk');
-const paginationBar=document.getElementById('paginationBar'),btnPrevPage=document.getElementById('btnPrevPage'),btnNextPage=document.getElementById('btnNextPage'),pageInfo=document.getElementById('pageInfo');
-let confirmCallback=null;
+    const rawInput = document.getElementById('rawInput');
+    const btnSaveAndRead = document.getElementById('btnSaveAndRead');
+    const btnSaveOnly = document.getElementById('btnSaveOnly');
+    const recordsList = document.getElementById('recordsList');
+    const searchInput = document.getElementById('searchInput');
+    const filterSelect = document.getElementById('filterSelect');
+    const btnExportBackup = document.getElementById('btnExportBackup');
+    const btnImportBackup = document.getElementById('btnImportBackup');
+    const btnGenerateShare = document.getElementById('btnGenerateShare');
+    const btnClearAll = document.getElementById('btnClearAll');
+    const fileImport = document.getElementById('fileImport');
+    const fullscreenReader = document.getElementById('fullscreenReader');
+    const readerBackBtn = document.getElementById('readerBackBtn');
+    const readerTitle = document.getElementById('readerTitle');
+    const readerText = document.getElementById('readerText');
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const btnPrevSentence = document.getElementById('btnPrevSentence');
+    const btnNextSentence = document.getElementById('btnNextSentence');
+    const btnStopRead = document.getElementById('btnStopRead');
+    const speedSelect = document.getElementById('speedSelect');
+    const toastEl = document.getElementById('toast');
 
-function showToast(msg,warn){toastMessage.textContent=msg;toastMessage.style.background=warn?'#fffbeb':'#e0f2fe';toastMessage.style.borderLeftColor=warn?'#f59e0b':'#0284c7';setTimeout(()=>{if(toastMessage.textContent===msg){toastMessage.textContent='就绪';toastMessage.style.background='#e0f2fe';toastMessage.style.borderLeftColor='#0284c7';}},2500);}
-function showConfirm(title,message,callback){confirmTitle.textContent=title;confirmMessage.textContent=message;confirmCallback=callback;confirmModal.classList.remove('hidden');}
-function hideConfirm(){confirmModal.classList.add('hidden');confirmCallback=null;}
-confirmCancel.addEventListener('click',hideConfirm);
-confirmOk.addEventListener('click',()=>{if(confirmCallback)confirmCallback();hideConfirm();});
-function genId(){return Date.now().toString(36)+Math.random().toString(36).substr(2,6);}
-function formatDate(d){if(!d)return'—';const t=new Date(d);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');}
-function escapeHtml(t){if(!t)return'';return String(t).replace(/[&<>"]/g,m=>m==='&'?'&amp;':m==='<'?'&lt;':m==='>'?'&gt;':m==='"'?'&quot;':m);}
-function parseLine(line){
-line=line.trim();if(!line)return null;
-let phonetic='',meaning='',english='';
-const m=line.match(/^([^\/\[]+?)\s*[\/\[]([^\/\]]+)[\/\]]\s*(.*)$/);
-if(m){english=m[1].trim();phonetic='/'+m[2].trim()+'/';meaning=m[3].trim();}
-else{
-  const ch=line.match(/[\u4e00-\u9fa5]/);
-  if(ch){
-    const idx=line.indexOf(ch[0]);
-    let left=line.slice(0,idx).trim();
-    meaning=line.slice(idx).trim();
-    const posMatch=left.match(/\s+(n\.|v\.|adj\.|adv\.|prep\.|conj\.|pron\.|num\.|art\.|int\.|vt\.|vi\.|abbr\.|pl\.)\s*$/i);
-    if(posMatch){meaning=posMatch[1]+' '+meaning;left=left.slice(0,left.length-posMatch[0].length).trim();}
-    english=left;
-  }else{english=line;meaning='';}
-}
-if(!english)english=line;
-english=english.replace(/\s+/g,' ').trim();
-meaning=meaning.replace(/\s+/g,' ').trim();
-return{english,phonetic,meaning,starred:false,starredAt:null,lastStarredDate:null};
-}
-function parseBatchText(text){const lines=text.split(/\r?\n/),words=[];for(const line of lines){const p=parseLine(line);if(p)words.push(p);}return words;}
-function deduplicateWords(words){const seen=new Set();return words.filter(w=>{const k=w.english.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});}
-function saveToStorage(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(batches));}catch(e){showToast('保存失败',true);}}
-function loadFromStorage(){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){batches=JSON.parse(raw);if(!Array.isArray(batches))batches=[];}}catch(e){batches=[];}batches=batches.map(b=>({id:b.id||genId(),name:b.name||'未命名批次',createdAt:b.createdAt||Date.now(),updatedAt:b.updatedAt||Date.now(),words:Array.isArray(b.words)?b.words:[],currentIndex:typeof b.currentIndex==='number'?b.currentIndex:0}));
-  BUILT_IN_BATCHES.forEach(def=>{
-    const existing = batches.find(b=>b.id===def.id);
-    if(!existing){
-      batches.unshift({id:def.id,name:def.name,createdAt:Date.now(),updatedAt:Date.now(),words:def.words.map(w=>({...w})),currentIndex:0});
-    } else {
-      existing.name = def.name;
+    function showToast(msg, duration = 2000) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => { toastEl.classList.remove('show'); }, duration);
     }
-  });
-  saveToStorage();
-  if(!currentBatchId && batches.length) currentBatchId=batches[0].id;
-  try{const p=parseInt(localStorage.getItem(PAGE_STORAGE_KEY)||'1',10);if(p>0)historyPage=p;}catch(e){}
-}
-function getCurrentBatch(){return batches.find(b=>b.id===currentBatchId)||null;}
-function touchCurrentBatch(){const b=getCurrentBatch();if(b){b.updatedAt=Date.now();saveToStorage();}}
-function getFilteredWords(){const b=getCurrentBatch();if(!b)return[];return isStarredOnly?b.words.filter(w=>w.starred):b.words;}
-function getCurrentWord(){const list=getFilteredWords();if(!list.length)return null;if(currentIndex<0)currentIndex=0;if(currentIndex>=list.length)currentIndex=list.length-1;return list[currentIndex];}
-function updateShuffleBtn(){const btn=document.getElementById('btnShuffle');const b=getCurrentBatch();if(!btn||!b)return;btn.textContent=shuffledState[b.id]?'↩️ 恢复顺序':'🔀 随机打乱';}
-function updateStarFilterBtn(){const btn=document.getElementById('btnStarredOnly');if(!btn)return;btn.textContent=isStarredOnly?'↩️ 恢复全部单词':'⭐ 只复习重点词';}
-function renderCard(){const batch=getCurrentBatch();if(!batch){wordEn.textContent='—';wordEn.classList.remove('starred-word');wordPhonetic.textContent='';wordMeaning.textContent='';progressText.textContent='0 / 0';starStatus.innerHTML='';batchNameDisplay.textContent='未选择批次';updateShuffleBtn();updateStarFilterBtn();return;}batchNameDisplay.textContent=batch.name;const list=getFilteredWords();if(!list.length){wordEn.textContent='（空）';wordEn.classList.remove('starred-word');wordPhonetic.textContent='';wordMeaning.textContent='';progressText.textContent='0 / 0';starStatus.innerHTML='';updateShuffleBtn();updateStarFilterBtn();return;}if(currentIndex>=list.length)currentIndex=list.length-1;const w=list[currentIndex];wordEn.textContent=w.english||'—';if(w.starred){wordEn.classList.add('starred-word');}else{wordEn.classList.remove('starred-word');}wordPhonetic.textContent=w.phonetic||'';wordMeaning.textContent=w.meaning||'（无释义）';progressText.textContent=(currentIndex+1)+' / '+list.length;starStatus.innerHTML=w.starred?'<span class="star-badge star-active">⭐ 重点</span>':'';const btnStar=document.getElementById('btnToggleStar');if(btnStar)btnStar.textContent=w.starred?'⭐ 取消重点':'⭐ 重点复习';if(isDictationMode){dictationArea.classList.remove('hidden');dictationInput.value='';dictationResult.classList.add('hidden');dictationInput.focus();}else dictationArea.classList.add('hidden');updateShuffleBtn();updateStarFilterBtn();}
-function speak(text,lang,cb){if(!window.speechSynthesis){showToast('当前浏览器不支持语音朗读',true);if(cb)cb();return;}const u=new SpeechSynthesisUtterance(text);u.lang=lang==='zh'?'zh-CN':'en-US';u.rate=.9;u.onend=()=>{if(cb)cb();};u.onerror=()=>{if(cb)cb();};window.speechSynthesis.speak(u);}
-function speakWordOnce(word,cb){if(!word){if(cb)cb();return;}const mySeq=++speakSeq;window.speechSynthesis.cancel();speak(word.english,'en',()=>{if(mySeq!==speakSeq)return;if(word.meaning){speak(word.meaning,'zh',()=>{if(mySeq!==speakSeq)return;if(cb)cb();});}else{if(cb)cb();}});}
-function stopAllReading(){continuousReading=false;readAbortFlag=true;speakSeq++;if(readTimeoutId){clearTimeout(readTimeoutId);readTimeoutId=null;}if(window.speechSynthesis)window.speechSynthesis.cancel();const b=document.getElementById('btnStopRead');if(b)b.classList.remove('btn-stop-reading');}
-function startContinuousReading(fromStart){stopAllReading();const list=getFilteredWords();if(!list.length){showToast('没有可朗读的单词',true);return;}if(fromStart){currentIndex=0;renderCard();}const batch=getCurrentBatch();if(batch){batch.currentIndex=currentIndex;saveToStorage();}continuousReading=true;readAbortFlag=false;const b=document.getElementById('btnStopRead');if(b)b.classList.add('btn-stop-reading');readNext();}
-function readNext(){if(!continuousReading||readAbortFlag)return;const list=getFilteredWords();if(!list.length){stopAllReading();return;}if(currentIndex>=list.length){stopAllReading();showToast('朗读完毕');return;}const w=list[currentIndex];speakWordOnce(w,()=>{if(!continuousReading||readAbortFlag)return;readTimeoutId=setTimeout(()=>{if(!continuousReading||readAbortFlag)return;if(currentIndex<list.length-1){currentIndex++;renderCard();const b=getCurrentBatch();if(b){b.currentIndex=currentIndex;saveToStorage();}readNext();}else{stopAllReading();showToast('朗读完毕');}},1200);});}
-function showInputPage(){stopAllReading();pageInput.classList.add('active');pageStudy.classList.remove('active');renderHistory();isDictationMode=false;dictationArea.classList.add('hidden');}
-function showStudyPage(){pageInput.classList.remove('active');pageStudy.classList.add('active');renderCard();}
 
-function renderHistory(){
-  if(!batches.length){
-    historyList.innerHTML='<p class="text-small">暂无历史词库，请先录入。</p>';
-    paginationBar.style.display='none';
-    return;
-  }
-  const total = batches.length;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  if(historyPage > totalPages) historyPage = totalPages;
-  if(historyPage < 1) historyPage = 1;
-  try{ localStorage.setItem(PAGE_STORAGE_KEY, String(historyPage)); }catch(e){}
+    function generateId() { return 'id_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9); }
 
-  const reversed = batches.slice().reverse();
-  const start = (historyPage-1)*PAGE_SIZE;
-  const pageItems = reversed.slice(start, start+PAGE_SIZE);
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        if (m === '"') return '&quot;';
+        return m;
+      });
+    }
 
-  let html='';
-  pageItems.forEach(b=>{
-    const sc=b.words.filter(w=>w.starred).length;
-    html+=`<div class="history-item">
-      <div class="flex-between">
-        <strong>${escapeHtml(b.name)}</strong>
-        <span class="text-small">${b.words.length} 词 · ${sc} 重点</span>
-      </div>
-      <div class="history-meta">
-        <span>🔄 更新: ${formatDate(b.updatedAt)}</span>
-      </div>
-      <div class="history-actions">
-        <div class="left-group">
-          <button class="btn btn-outline btn-sm" data-action="export" data-id="${b.id}">导出</button>
-          <button class="btn btn-danger btn-sm" data-action="delete" data-id="${b.id}">删除</button>
-        </div>
-        <button class="btn btn-primary btn-sm" data-action="continue" data-id="${b.id}">继续学习</button>
-      </div>
-    </div>`;
-  });
-  historyList.innerHTML=html;
-
-  paginationBar.style.display='flex';
-  pageInfo.textContent = `第 ${historyPage} / ${totalPages} 页`;
-  btnPrevPage.disabled = historyPage<=1;
-  btnNextPage.disabled = historyPage>=totalPages;
-  btnPrevPage.style.opacity = historyPage<=1 ? '.4' : '1';
-  btnNextPage.style.opacity = historyPage>=totalPages ? '.4' : '1';
-
-  historyList.querySelectorAll('button[data-action]').forEach(btn=>{
-    btn.addEventListener('click',()=>{
-      const a=btn.dataset.action,id=btn.dataset.id;
-      if(a==='continue'){
-        const b=batches.find(x=>x.id===id);
-        if(b){currentBatchId=id;currentIndex=b.currentIndex||0;isStarredOnly=false;isDictationMode=false;stopAllReading();showStudyPage();showToast('已切换到「'+b.name+'」');}
-      }else if(a==='export'){
-        const b=batches.find(x=>x.id===id);if(b)exportBatchTxt(b);
-      }else if(a==='delete'){
-        const b=batches.find(x=>x.id===id);
-        showConfirm('删除批次','确定要删除「'+(b?b.name:'')+'」吗？此操作不可恢复。',()=>{
-          batches=batches.filter(x=>x.id!==id);
-          delete originalOrders[id];delete shuffledState[id];
-          if(currentBatchId===id){currentBatchId=null;currentIndex=0;}
-          saveToStorage();renderHistory();showToast('已删除');
-        });
+    function parseTitleAndContent(raw) {
+      let title = '', content = '';
+      const lines = raw.split(/\r?\n/);
+      const nonEmptyLines = lines.filter(line => line.trim() !== '');
+      if (nonEmptyLines.length === 0) return { title: '无标题', content: raw.trim() };
+      const firstLine = nonEmptyLines[0].trim();
+      if (firstLine.startsWith('标题：') || firstLine.startsWith('标题:')) {
+        title = firstLine.replace(/^标题[：:]\s*/, '').trim();
+        const restLines = lines.slice(lines.indexOf(nonEmptyLines[0]) + 1);
+        content = restLines.join('\n').trim();
+      } else {
+        title = nonEmptyLines[0].trim();
+        const restLines = lines.slice(lines.indexOf(nonEmptyLines[0]) + 1);
+        content = restLines.join('\n').trim();
       }
-    });
-  });
-}
-
-function downloadTxt(content,filename){const blob=new Blob([content],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);}
-function downloadJson(content,filename){const blob=new Blob([JSON.stringify(content,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);}
-function exportBatchTxt(batch){let lines=[];batch.words.forEach(w=>{let l=w.english;if(w.phonetic)l+=' '+w.phonetic;if(w.meaning)l+=' '+w.meaning;lines.push(l);});const now=new Date(),fname=batch.name+'_'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'_'+String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0')+String(now.getSeconds()).padStart(2,'0')+'.txt';downloadTxt(lines.join('\n'),fname);showToast('已导出 TXT');}
-function exportAllBatches(){let lines=[];batches.forEach(b=>{lines.push('# 批次: '+b.name+' ('+formatDate(b.createdAt)+')');b.words.forEach(w=>{let l=w.english;if(w.phonetic)l+=' '+w.phonetic;if(w.meaning)l+=' '+w.meaning;lines.push(l);});lines.push('');});const now=new Date(),fname='全部词库_'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'_'+String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0')+String(now.getSeconds()).padStart(2,'0')+'.txt';downloadTxt(lines.join('\n'),fname);showToast('已导出全部词库 TXT');}
-function exportStarred(){const b=getCurrentBatch();if(!b){showToast('请先选择一个批次',true);return;}const st=b.words.filter(w=>w.starred);if(!st.length){showToast('当前批次没有重点词',true);return;}let lines=[];st.forEach(w=>{let l=w.english;if(w.phonetic)l+=' '+w.phonetic;if(w.meaning)l+=' '+w.meaning;lines.push(l);});const now=new Date(),fname='重点词_'+b.name+'_'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'_'+String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0')+String(now.getSeconds()).padStart(2,'0')+'.txt';downloadTxt(lines.join('\n'),fname);showToast('已导出重点词 TXT');}
-function exportBackup(){const now=new Date(),ts=now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'_'+String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0')+String(now.getSeconds()).padStart(2,'0');downloadJson({version:1,exportedAt:new Date().toISOString(),batches,currentBatchId},'单词卡片备份_'+ts+'.json');showToast('已导出 JSON 备份');}
-function importBackup(file){const r=new FileReader();r.onload=e=>{try{const data=JSON.parse(e.target.result);if(!data||!Array.isArray(data.batches))throw new Error('格式错误');data.batches.forEach(b=>{if(!b.words||!Array.isArray(b.words))throw new Error('单词列表缺失');});batches=data.batches.map(b=>({id:b.id||genId(),name:b.name||'导入批次',createdAt:b.createdAt||Date.now(),updatedAt:b.updatedAt||Date.now(),words:b.words.map(w=>({english:w.english||'',phonetic:w.phonetic||'',meaning:w.meaning||'',starred:!!w.starred,starredAt:w.starredAt||null,lastStarredDate:w.lastStarredDate||null})),currentIndex:typeof b.currentIndex==='number'?b.currentIndex:0}));if(data.currentBatchId)currentBatchId=data.currentBatchId;originalOrders={};shuffledState={};historyPage=1;saveToStorage();renderHistory();showToast('导入成功');}catch(err){showToast('备份文件格式错误，请检查',true);}};r.readAsText(file);}
-function mergeAllBatches(){if(!batches.length){showToast('没有历史词库',true);return;}const all=[];batches.forEach(b=>b.words.forEach(w=>all.push({...w})));const deduped=deduplicateWords(all);if(!deduped.length){showToast('合并后无单词',true);return;}batches.push({id:genId(),name:'合并词库_'+new Date().toLocaleDateString(),createdAt:Date.now(),updatedAt:Date.now(),words:deduped,currentIndex:0});saveToStorage();renderHistory();showToast('已合并，共 '+deduped.length+' 个单词');}
-
-btnPrevPage.addEventListener('click',()=>{ if(historyPage>1){ historyPage--; renderHistory(); } });
-btnNextPage.addEventListener('click',()=>{ const totalPages=Math.max(1,Math.ceil(batches.length/PAGE_SIZE)); if(historyPage<totalPages){ historyPage++; renderHistory(); } });
-
-document.getElementById('btnClearInput').addEventListener('click',()=>{inputTextarea.value='';previewArea.classList.add('hidden');previewArea.innerHTML='';showToast('已清除输入内容');});
-document.getElementById('btnParsePreview').addEventListener('click',()=>{const text=inputTextarea.value;if(!text.trim()){previewArea.classList.add('hidden');return;}const words=deduplicateWords(parseBatchText(text));if(!words.length){previewArea.classList.add('hidden');showToast('未识别到有效单词',true);return;}previewArea.innerHTML=words.map(w=>'<div class="word-item"><strong>'+escapeHtml(w.english)+'</strong> '+escapeHtml(w.phonetic)+' '+escapeHtml(w.meaning)+'</div>').join('');previewArea.classList.remove('hidden');showToast('解析到 '+words.length+' 个单词');});
-document.getElementById('btnUploadImage').addEventListener('click',()=>document.getElementById('imageUpload').click());
-document.getElementById('imageUpload').addEventListener('change',e=>{if(e.target.files[0]){showToast('图片已选择。本页不做离线 OCR，请把照片发给 AI 识别后粘贴文字。',true);e.target.value='';}});
-document.getElementById('btnNewBatch').addEventListener('click',()=>{const text=inputTextarea.value;if(!text.trim()){showToast('请输入单词内容',true);return;}const words=deduplicateWords(parseBatchText(text));if(!words.length){showToast('没有有效的单词',true);return;}const batchName='批次_'+new Date().toLocaleDateString()+'_'+words.length+'词';const nb={id:genId(),name:batchName,createdAt:Date.now(),updatedAt:Date.now(),words,currentIndex:0};batches.push(nb);currentBatchId=nb.id;currentIndex=0;isStarredOnly=false;originalOrders[nb.id]=nb.words.map(w=>w.english.toLowerCase()).join('|');shuffledState[nb.id]=false;historyPage=1;saveToStorage();showStudyPage();showToast('已创建「'+batchName+'」');setTimeout(()=>{const w=getCurrentWord();if(w)speakWordOnce(w);},300);});
-document.getElementById('btnAppendBatch').addEventListener('click',()=>{const b=getCurrentBatch();if(!b){showToast('请先新建或选择一个批次',true);return;}const text=inputTextarea.value;if(!text.trim()){showToast('请输入要追加的单词',true);return;}const nw=parseBatchText(text);if(!nw.length){showToast('未识别到有效单词',true);return;}const set=new Set(b.words.map(w=>w.english.toLowerCase()));let added=0;nw.forEach(w=>{if(!set.has(w.english.toLowerCase())){b.words.push(w);set.add(w.english.toLowerCase());added++;}});if(!added){showToast('所有单词已存在，未追加',true);return;}b.updatedAt=Date.now();originalOrders[b.id]=b.words.map(w=>w.english.toLowerCase()).join('|');shuffledState[b.id]=false;saveToStorage();showToast('追加了 '+added+' 个单词');if(pageStudy.classList.contains('active'))renderCard();});
-document.getElementById('btnBackToLibrary').addEventListener('click',()=>{stopAllReading();isDictationMode=false;dictationArea.classList.add('hidden');showInputPage();showToast('已返回词库');});
-document.getElementById('btnPrev').addEventListener('click',()=>{stopAllReading();const list=getFilteredWords();if(!list.length)return;currentIndex=currentIndex>0?currentIndex-1:list.length-1;renderCard();const b=getCurrentBatch();if(b){b.currentIndex=currentIndex;saveToStorage();}setTimeout(()=>{const w=getCurrentWord();if(w)speakWordOnce(w);},200);});
-document.getElementById('btnNext').addEventListener('click',()=>{stopAllReading();const list=getFilteredWords();if(!list.length)return;currentIndex=currentIndex<list.length-1?currentIndex+1:0;renderCard();const b=getCurrentBatch();if(b){b.currentIndex=currentIndex;saveToStorage();}setTimeout(()=>{const w=getCurrentWord();if(w)speakWordOnce(w);},200);});
-document.getElementById('btnShuffle').addEventListener('click',()=>{
-  stopAllReading();
-  const b=getCurrentBatch();
-  if(!b||!b.words.length){showToast('没有单词可操作',true);return;}
-  if(!shuffledState[b.id]){
-    originalOrders[b.id]=b.words.map(w=>w.english.toLowerCase()).join('|');
-    const w=b.words;
-    for(let i=w.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[w[i],w[j]]=[w[j],w[i]];}
-    b.currentIndex=0;currentIndex=0;shuffledState[b.id]=true;
-    saveToStorage();renderCard();showToast('已随机打乱');
-  }else{
-    const orderStr=originalOrders[b.id];
-    if(orderStr){
-      const orderList=orderStr.split('|');
-      const map={};
-      b.words.forEach(w=>{map[w.english.toLowerCase()]=w;});
-      const restored=orderList.map(k=>map[k]).filter(Boolean);
-      if(restored.length===b.words.length){b.words=restored;}
+      if (!title) title = '无标题';
+      if (!content) content = '（无正文）';
+      return { title, content };
     }
-    b.currentIndex=0;currentIndex=0;shuffledState[b.id]=false;
-    saveToStorage();renderCard();showToast('已恢复原顺序');
-  }
-  setTimeout(()=>{const cw=getCurrentWord();if(cw)speakWordOnce(cw);},200);
-});
-document.getElementById('btnRestart').addEventListener('click',()=>{stopAllReading();currentIndex=0;const b=getCurrentBatch();if(b){b.currentIndex=0;saveToStorage();}renderCard();showToast('已从头开始');setTimeout(()=>{const w=getCurrentWord();if(w)speakWordOnce(w);},200);});
-document.getElementById('btnStarredOnly').addEventListener('click',()=>{stopAllReading();isStarredOnly=!isStarredOnly;currentIndex=0;const list=getFilteredWords();if(!list.length&&isStarredOnly){showToast('没有重点词',true);isStarredOnly=false;}renderCard();showToast(isStarredOnly?'只显示重点词':'显示全部单词');});
-document.getElementById('btnContinuousRead').addEventListener('click',()=>{if(continuousReading){showToast('正在连续朗读中',true);return;}const list=getFilteredWords();if(!list.length){showToast('没有可朗读的单词',true);return;}startContinuousReading(false);});
-document.getElementById('btnReadFromStart').addEventListener('click',()=>{const list=getFilteredWords();if(!list.length){showToast('没有可朗读的单词',true);return;}startContinuousReading(true);});
-document.getElementById('btnStopRead').addEventListener('click',()=>{if(continuousReading){stopAllReading();showToast('已停止朗读');}});
-document.getElementById('btnDictationMode').addEventListener('click',()=>{stopAllReading();isDictationMode=true;dictationArea.classList.remove('hidden');dictationInput.value='';dictationResult.classList.add('hidden');dictationInput.focus();const w=getCurrentWord();if(w)speak(w.english,'en');showToast('听写模式已开启');});
-document.getElementById('btnExitDictation').addEventListener('click',()=>{isDictationMode=false;dictationArea.classList.add('hidden');showToast('已退出听写模式');});
-document.getElementById('btnDictationPlay').addEventListener('click',()=>{const w=getCurrentWord();if(w)speak(w.english,'en');});
-document.getElementById('btnDictationSubmit').addEventListener('click',()=>{const w=getCurrentWord();if(!w)return;const user=dictationInput.value.trim().toLowerCase(),correct=w.english.trim().toLowerCase();dictationResult.classList.remove('hidden');if(user===correct){dictationResult.className='dictation-result result-correct';dictationResult.textContent='✅ 正确！ '+w.english;}else{dictationResult.className='dictation-result result-wrong';dictationResult.textContent='❌ 错误。正确答案：'+w.english;}});
-document.getElementById('btnToggleStar').addEventListener('click',()=>{const w=getCurrentWord();if(!w)return;w.starred=!w.starred;if(w.starred){w.starredAt=Date.now();w.lastStarredDate=new Date().toISOString();}else{w.starredAt=null;w.lastStarredDate=null;}touchCurrentBatch();renderCard();showToast(w.starred?'已标记为重点':'已取消重点');});
-document.getElementById('btnSpeakEn').addEventListener('click',()=>{const w=getCurrentWord();if(w)speak(w.english,'en');});
-document.getElementById('btnSpeakZh').addEventListener('click',()=>{const w=getCurrentWord();if(w&&w.meaning)speak(w.meaning,'zh');});
-document.getElementById('btnExportCurrent').addEventListener('click',()=>{const b=getCurrentBatch();if(!b){showToast('请先选择一个批次',true);return;}exportBatchTxt(b);});
-document.getElementById('btnExportAll').addEventListener('click',exportAllBatches);
-document.getElementById('btnExportStarred').addEventListener('click',exportStarred);
-document.getElementById('btnExportBackup').addEventListener('click',exportBackup);
-document.getElementById('btnImportBackup').addEventListener('click',()=>document.getElementById('backupUpload').click());
-document.getElementById('backupUpload').addEventListener('change',e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value='';});
-document.getElementById('btnMergeAll').addEventListener('click',mergeAllBatches);
-function init(){loadFromStorage();if(currentBatchId&&!batches.find(b=>b.id===currentBatchId))currentBatchId=null;renderHistory();if(!currentBatchId&&batches.length){const latest=batches.slice().sort((a,b)=>b.updatedAt-a.updatedAt)[0];if(latest){currentBatchId=latest.id;currentIndex=latest.currentIndex||0;}}document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!confirmModal.classList.contains('hidden'))hideConfirm();});}
-init();
-})();
+
+    function saveRecordsToStorage() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+      catch (e) { showToast('存储空间不足，保存失败'); }
+    }
+
+    function loadRecordsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) records = parsed; }
+      } catch (e) { records = []; }
+      records = records.map(r => ({
+        ...r,
+        status: r.status || 'pending',
+        createdAt: r.createdAt || new Date().toISOString(),
+        updatedAt: r.updatedAt || new Date().toISOString()
+      }));
+    }
+
+    function renderRecords() {
+      const keyword = (searchInput.value || '').trim().toLowerCase();
+      const filter = filterSelect.value;
+      let filtered = records.filter(r => {
+        const matchStatus = filter === 'all' ? true : (filter === 'memorized' ? r.status === 'memorized' : r.status === 'pending');
+        if (!matchStatus) return false;
+        if (!keyword) return true;
+        return (r.title && r.title.toLowerCase().includes(keyword)) || (r.content && r.content.toLowerCase().includes(keyword));
+      });
+      filtered.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+      if (filtered.length === 0) {
+        recordsList.innerHTML = '<div class="empty-hint">📭 暂无文章，请在上方录入</div>';
+        return;
+      }
+      let html = '';
+      filtered.forEach(rec => {
+        const statusText = rec.status === 'memorized' ? '已背熟' : '待背诵';
+        const statusClass = rec.status === 'memorized' ? 'memorized' : '';
+        const preview = rec.content.replace(/\n/g, ' ').substring(0, 60) + (rec.content.length > 60 ? '…' : '');
+        const created = new Date(rec.createdAt).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
+        const updated = new Date(rec.updatedAt).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
+        html += `
+          <div class="record-item" data-id="${rec.id}">
+            <div class="record-title">${escapeHtml(rec.title)}</div>
+            <div class="record-preview">${escapeHtml(preview)}</div>
+            <div class="record-meta">
+              <span class="status-badge ${statusClass}">${statusText}</span>
+              <span>📅 ${created} / 更新 ${updated}</span>
+            </div>
+            <div class="record-actions">
+              <button class="view-btn" data-action="view">👁️ 查看</button>
+              <button class="read-btn" data-action="read">🔊 朗读</button>
+              <button class="status-btn" data-action="toggleStatus">🔄 切换</button>
+              <button class="delete-btn" data-action="delete">🗑️ 删除</button>
+            </div>
+          </div>
+        `;
+      });
+      recordsList.innerHTML = html;
+      recordsList.querySelectorAll('.record-actions button').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const action = this.dataset.action;
+          const recordItem = this.closest('.record-item');
+          if (!recordItem) return;
+          const id = recordItem.dataset.id;
+          const record = records.find(r => r.id === id);
+          if (!record) return;
+          if (action === 'view') { openReader(record, false); }
+          else if (action === 'read') { openReader(record, true); }
+          else if (action === 'toggleStatus') {
+            record.status = record.status === 'memorized' ? 'pending' : 'memorized';
+            record.updatedAt = new Date().toISOString();
+            saveRecordsToStorage(); renderRecords(); showToast('状态已切换');
+          } else if (action === 'delete') {
+            if (confirm(`确定删除「${record.title}」吗？`)) {
+              records = records.filter(r => r.id !== id);
+              saveRecordsToStorage(); renderRecords(); showToast('已删除');
+            }
+          }
+        });
+      });
+    }
+
+    function splitIntoSentences(text) {
+      const regex = /[^。！？；\n]+[。！？；\n]?/g;
+      const matches = text.match(regex);
+      if (!matches) return [text];
+      return matches.map(s => s.trim()).filter(s => s.length > 0);
+    }
+
+    function renderReaderSentences(title, content) {
+      readerTitle.textContent = title;
+      let html = '';
+      const rawSentences = content.match(/[^。！？；\n]+[。！？；\n]?/g) || [content];
+      sentenceSpans = [];
+      rawSentences.forEach((sent, idx) => {
+        const trimmed = sent.trim();
+        if (trimmed === '' && sent.includes('\n')) { html += sent.replace(/\n/g, '<br>'); }
+        else {
+          const escaped = escapeHtml(sent);
+          html += `<span class="reader-sentence" data-index="${idx}">${escaped}</span>`;
+          sentenceSpans.push({ index: idx, text: sent });
+        }
+      });
+      readerText.innerHTML = html;
+      sentenceSpans = Array.from(readerText.querySelectorAll('.reader-sentence')).map((span, idx) => ({
+        index: idx, element: span, text: span.textContent
+      }));
+      sentences = sentenceSpans.map(s => s.text);
+    }
+
+    function highlightSentence(index) {
+      sentenceSpans.forEach(s => { if (s.element) s.element.classList.remove('active'); });
+      if (index >= 0 && index < sentenceSpans.length) {
+        const target = sentenceSpans[index];
+        if (target && target.element) {
+          target.element.classList.add('active');
+          target.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    function speakCurrentSentence() {
+      if (!isReading || !currentReaderRecord) return;
+      if (!isSpeechAvailable) { showToast('当前浏览器不支持语音朗读，请更换浏览器'); stopReading(); return; }
+      if (speechSynth.speaking) speechSynth.cancel();
+      clearTimeout(speechTimeout);
+      if (currentSentenceIndex >= sentences.length) { stopReading(); showToast('朗读完成'); return; }
+      highlightSentence(currentSentenceIndex);
+      let textToSpeak = sentences[currentSentenceIndex];
+      if (currentSentenceIndex === 0 && currentReaderRecord.title) textToSpeak = currentReaderRecord.title + '。' + textToSpeak;
+      utterance = new SpeechSynthesisUtterance(textToSpeak);
+      utterance.lang = 'zh-CN';
+      utterance.rate = speechRate;
+      utterance.pitch = 1;
+      const voices = speechSynth.getVoices();
+      const chineseVoice = voices.find(v => v.lang.includes('zh') || v.lang.includes('CN'));
+      if (chineseVoice) utterance.voice = chineseVoice;
+      utterance.onend = () => {
+        if (!isReading) return;
+        currentSentenceIndex++;
+        if (currentSentenceIndex < sentences.length) {
+          speechTimeout = setTimeout(() => { if (isReading) speakCurrentSentence(); }, 150);
+        } else { stopReading(); showToast('朗读完成'); }
+      };
+      utterance.onerror = (e) => { console.warn('语音错误', e); if (isReading) { showToast('语音播报出错，请重试'); stopReading(); } };
+      btnPlayPause.textContent = '⏸️ 暂停';
+      try { speechSynth.speak(utterance); }
+      catch (e) { showToast('无法启动朗读，请点击重试'); stopReading(); }
+    }
+
+    function startReading() {
+      if (!currentReaderRecord || sentences.length === 0) { showToast('没有可朗读的内容'); return; }
+      if (!isSpeechAvailable) { showToast('当前浏览器不支持语音朗读，请更换浏览器'); return; }
+      isReading = true;
+      btnPlayPause.textContent = '⏸️ 暂停';
+      if (currentSentenceIndex >= sentences.length) currentSentenceIndex = 0;
+      speakCurrentSentence();
+    }
+
+    function pauseReading() {
+      if (speechSynth.speaking) speechSynth.pause();
+      isReading = false;
+      btnPlayPause.textContent = '▶️ 继续';
+      clearTimeout(speechTimeout);
+    }
+
+    function resumeReading() {
+      if (!currentReaderRecord) return;
+      if (!isSpeechAvailable) { showToast('当前浏览器不支持语音朗读'); return; }
+      isReading = true;
+      btnPlayPause.textContent = '⏸️ 暂停';
+      if (speechSynth.paused) speechSynth.resume(); else speakCurrentSentence();
+    }
+
+    function stopReading() {
+      isReading = false;
+      if (speechSynth) speechSynth.cancel();
+      clearTimeout(speechTimeout);
+      btnPlayPause.textContent = '▶️ 播放';
+      sentenceSpans.forEach(s => { if (s.element) s.element.classList.remove('active'); });
+    }
+
+    function openReader(record, autoPlay) {
+      currentReaderRecord = record;
+      currentSentenceIndex = 0;
+      renderReaderSentences(record.title, record.content);
+      fullscreenReader.classList.add('active');
+      stopReading();
+      highlightSentence(0);
+      if (autoPlay) {
+        if (isSpeechAvailable) {
+          setTimeout(() => { if (fullscreenReader.classList.contains('active')) startReading(); }, 60);
+        } else { showToast('当前浏览器不支持语音朗读，请更换浏览器'); }
+      }
+    }
+
+    function closeReader() {
+      stopReading(); fullscreenReader.classList.remove('active');
+      currentReaderRecord = null; sentences = []; sentenceSpans = []; currentSentenceIndex = 0;
+    }
+
+    function saveArticle(autoRead) {
+      const raw = rawInput.value.trim();
+      if (!raw) { showToast('请先输入内容'); return; }
+      const { title, content } = parseTitleAndContent(raw);
+      const now = new Date().toISOString();
+      const newRecord = { id: generateId(), title, content, status: 'pending', createdAt: now, updatedAt: now };
+      records.push(newRecord); saveRecordsToStorage(); renderRecords(); showToast('已保存');
+      if (autoRead) openReader(newRecord, true);
+    }
+
+    function exportBackup() {
+      const backup = { app: APP_NAME, version: VERSION, exportedAt: new Date().toISOString(), records: records };
+      const dataStr = JSON.stringify(backup, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `语文朗读卡-备份-${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url); showToast('备份已导出');
+    }
+
+    function handleImportFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          let importedRecords = [];
+          if (Array.isArray(parsed)) importedRecords = parsed;
+          else if (parsed && Array.isArray(parsed.records)) importedRecords = parsed.records;
+          else { showToast('无法识别的备份格式'); return; }
+          const map = new Map(); records.forEach(r => map.set(r.id, r));
+          importedRecords.forEach(r => {
+            if (r.id) map.set(r.id, {
+              id: r.id, title: r.title || '无标题', content: r.content || '',
+              status: r.status || 'pending',
+              createdAt: r.createdAt || new Date().toISOString(),
+              updatedAt: r.updatedAt || new Date().toISOString()
+            });
+          });
+          records = Array.from(map.values()); saveRecordsToStorage(); renderRecords();
+          showToast(`已导入 ${importedRecords.length} 条记录`);
+        } catch (err) { showToast('导入失败：文件格式错误'); }
+      };
+      reader.onerror = () => showToast('读取文件失败');
+      reader.readAsText(file);
+    }
+
+    function generateShareHTML() {
+      if (records.length === 0) { showToast('暂无内容可分享'); return; }
+      const safeDataString = JSON.stringify(JSON.stringify(records));
+      const htmlContent = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>语文朗读卡 · 分享</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f8f7f4; color: #1f332a; padding: 12px; line-height: 1.6; font-size: 18px; }
+    .app { max-width: 680px; margin: 0 auto; }
+    .card { background: #fff; border-radius: 20px; box-shadow: 0 4px 14px rgba(28,90,65,0.06); padding: 18px 16px; margin-bottom: 16px; }
+    h1 { font-size: 1.8rem; color: #16694f; margin-bottom: 8px; font-weight: 700; }
+    .record-item { background: #fff; border-radius: 20px; box-shadow: 0 2px 10px rgba(28,90,65,0.05); padding: 14px; margin-bottom: 14px; border: 1px solid #e4efe9; }
+    .record-title { font-weight: 700; font-size: 1.25rem; color: #145c43; }
+    .record-preview { font-size: 1.1rem; color: #3d5c4f; margin: 6px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .record-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #5e8273; }
+    .status-badge { padding: 2px 10px; border-radius: 30px; font-size: 0.72rem; background: #fdf0dd; color: #a86b1d; }
+    .status-badge.memorized { background: #d7f0e5; color: #0f6b48; }
+    button { font-family: inherit; font-size: 1rem; border: none; border-radius: 40px; padding: 10px 16px; background: #e6f0eb; color: #145c43; min-height: 44px; font-weight: 600; }
+    button:active { background: #cfe3d9; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .toolbar button { flex: 1 1 auto; min-width: 110px; }
+    .empty-hint { text-align: center; padding: 40px; color: #6e9482; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>📚 分享的朗读卡</h1>
+    <div class="toolbar">
+      <button id="btnExport">📤 导出备份</button>
+      <button id="btnImport">📥 导入备份</button>
+    </div>
+    <div id="recordsList"></div>
+    <input type="file" id="fileImport" accept=".json" style="display:none">
+  </div>
+  <script>
+    (function(){
+      const SHARE_DATA = ${safeDataString};
+      let records = [];
+      try { records = JSON.parse(SHARE_DATA); } catch(e) { records = []; }
+      const existingRaw = localStorage.getItem('chineseReadingCards_v1');
+      let existing = [];
+      try { existing = JSON.parse(existingRaw) || []; } catch(e) { existing = []; }
+      const map = new Map();
+      existing.forEach(r => map.set(r.id, r));
+      records.forEach(r => { if (r.id) map.set(r.id, r); });
+      const merged = Array.from(map.values());
+      localStorage.setItem('chineseReadingCards_v1', JSON.stringify(merged));
+      function render() {
+        const container = document.getElementById('recordsList');
+        if (merged.length === 0) { container.innerHTML = '<div class="empty-hint">无内容</div>'; return; }
+        let html = '';
+        merged.forEach(rec => {
+          const statusText = rec.status === 'memorized' ? '已背熟' : '待背诵';
+          const statusClass = rec.status === 'memorized' ? 'memorized' : '';
+          const preview = (rec.content || '').replace(/\\n/g, ' ').substring(0, 60) + ((rec.content||'').length > 60 ? '…' : '');
+          html += \`<div class="record-item">
+            <div class="record-title">\${escapeHtml(rec.title || '无标题')}</div>
+            <div class="record-preview">\${escapeHtml(preview)}</div>
+            <div class="record-meta"><span class="status-badge \${statusClass}">\${statusText}</span><span>\${new Date(rec.createdAt).toLocaleDateString()}</span></div>
+          </div>\`;
+        });
+        container.innerHTML = html;
+      }
+      function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m; }); }
+      render();
+      document.getElementById('btnExport').addEventListener('click', function(){
+        const backup = { app: '语文背诵朗读卡', version: '1.0', exportedAt: new Date().toISOString(), records: merged };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = '语文朗读卡-备份.json'; a.click();
+        URL.revokeObjectURL(url);
+      });
+      document.getElementById('btnImport').addEventListener('click', function(){
+        document.getElementById('fileImport').click();
+      });
+      document.getElementById('fileImport').addEventListener('change', function(e){
+        const file = e.target.files[0]; if(!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev){
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            let imported = Array.isArray(parsed) ? parsed : (parsed.records || []);
+            const newMap = new Map(merged.map(r => [r.id, r]));
+            imported.forEach(r => { if(r.id) newMap.set(r.id, r); });
+            merged.length = 0; merged.push(...Array.from(newMap.values()));
+            localStorage.setItem('chineseReadingCards_v1', JSON.stringify(merged));
+            render(); alert('导入成功');
+          } catch(err) { alert('导入失败'); }
+        };
+        reader.readAsText(file);
+      });
+    })();
+  <\/script>
+</body>
+</html>`;
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `语文朗读卡-分享-${new Date().toISOString().slice(0,10)}.html`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url); showToast('分享卡片已生成');
+    }
+
+    function clearAll() {
+      if (records.length === 0) { showToast('暂无内容'); return; }
+      if (confirm('⚠️ 确定清空所有已保存的文章吗？此操作不可恢复。')) {
+        if (confirm('再次确认：真的要清空全部吗？')) {
+          records = []; saveRecordsToStorage(); renderRecords(); showToast('已清空全部');
+        }
+      }
+    }
+
+    function init() {
+      loadRecordsFromStorage(); renderRecords();
+      btnSaveAndRead.addEventListener('click', () => saveArticle(true));
+      btnSaveOnly.addEventListener('click', () => saveArticle(false));
+      btnExportBackup.addEventListener('click', exportBackup);
+      btnImportBackup.addEventListener('click', () => fileImport.click());
+      fileImport.addEventListener('change', (e) => {
+        const file = e.target.files[0]; if (file) handleImportFile(file);
+        fileImport.value = '';
+      });
+      btnGenerateShare.addEventListener('click', generateShareHTML);
+      btnClearAll.addEventListener('click', clearAll);
+      searchInput.addEventListener('input', renderRecords);
+      filterSelect.addEventListener('change', renderRecords);
+      readerBackBtn.addEventListener('click', closeReader);
+      btnPlayPause.addEventListener('click', () => {
+        if (!isReading) { if (speechSynth && speechSynth.paused) resumeReading(); else startReading(); }
+        else pauseReading();
+      });
+      btnPrevSentence.addEventListener('click', () => {
+        if (!currentReaderRecord) return;
+        if (currentSentenceIndex > 0) {
+          currentSentenceIndex--;
+          if (isReading) { speechSynth.cancel(); setTimeout(() => { if (isReading) speakCurrentSentence(); }, 100); }
+          else highlightSentence(currentSentenceIndex);
+        } else showToast('已是第一句');
+      });
+      btnNextSentence.addEventListener('click', () => {
+        if (!currentReaderRecord) return;
+        if (currentSentenceIndex < sentences.length - 1) {
+          currentSentenceIndex++;
+          if (isReading) { speechSynth.cancel(); setTimeout(() => { if (isReading) speakCurrentSentence(); }, 100); }
+          else highlightSentence(currentSentenceIndex);
+        } else showToast('已是最后一句');
+      });
+      btnStopRead.addEventListener('click', () => stopReading());
+      speedSelect.addEventListener('change', (e) => {
+        speechRate = parseFloat(e.target.value) || 1.0;
+        if (isReading && utterance) { speechSynth.cancel(); setTimeout(() => { if (isReading) speakCurrentSentence(); }, 100); }
+      });
+      if (speechSynth) speechSynth.getVoices();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
 </script>
 </body>
 </html>
