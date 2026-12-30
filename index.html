@@ -693,8 +693,6 @@ function splitNotesBlocks(text) {
   });
   return blocks;
 }
-
-/* 正文区恢复显示标题、作者，并参与朗读高亮 */
 function renderReadingText(item) {
   const bodyLines = splitReadingLines(item.text);
   const segments = [];
@@ -703,15 +701,10 @@ function renderReadingText(item) {
   bodyLines.forEach(line => segments.push({ text: line, type: "body" }));
   readingSegments = segments;
   detailText.innerHTML = segments.map((seg, index) => {
-    const cls = seg.type === "title"
-      ? "title-line"
-      : seg.type === "author"
-        ? "author-line"
-        : "";
+    const cls = seg.type === "title" ? "title-line" : seg.type === "author" ? "author-line" : "";
     return `<span class="read-line ${cls}" data-index="${index}">${escapeHtml(seg.text)}</span>`;
   }).join("");
 }
-
 function renderNotesReadingText(notes) {
   const segments = splitNotesBlocks(notes || "");
   notesContent.innerHTML = segments.map((seg, index) => {
@@ -868,10 +861,24 @@ function updateDetailButtons() {
   knownBtn.classList.toggle("active", status === "known");
   hardBtn.classList.toggle("active", status === "hard");
 }
+
+/* 修复：注解页复制注解，正文页复制标题+作者+正文 */
 async function copyCurrentArticle() {
   const item = getItems().find(x => x.id === currentId);
   if (!item) return;
-  const text = [item.title, item.author || "", "", item.text || ""].filter(Boolean).join("\n");
+
+  const showingNotes = !notesPage.classList.contains("hidden");
+  const rawText = showingNotes ? (item.notes || "") : (item.text || "");
+
+  if (!rawText.trim()) {
+    alert(showingNotes ? "这篇还没有注解。" : "这篇还没有正文。");
+    return;
+  }
+
+  const text = showingNotes
+    ? rawText
+    : [item.title, item.author || "", "", rawText].filter(Boolean).join("\n");
+
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);
@@ -891,9 +898,10 @@ async function copyCurrentArticle() {
     copyBtn.textContent = "已复制";
     setTimeout(() => { copyBtn.textContent = "复制全文"; }, 1500);
   } catch (error) {
-    alert("复制失败，请长按正文手动选择复制。");
+    alert("复制失败，请长按内容手动选择复制。");
   }
 }
+
 function startReading(loop = false) {
   const item = getItems().find(x => x.id === currentId);
   if (!item) return;
