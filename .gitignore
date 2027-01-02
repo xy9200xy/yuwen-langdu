@@ -1,0 +1,13 @@
+# 生成脚本与密钥（不提交）
+.build/
+.uploads/
+node_modules/
+package.json
+package-lock.json
+
+# 临时产物
+preview/
+compare/
+.screenshots/
+.trae-html-share-packages/
+*.zip
