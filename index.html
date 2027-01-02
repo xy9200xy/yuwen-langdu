@@ -87,10 +87,6 @@
   .category-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 18px; }
   .home-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
   .import-btn, .export-btn { width: 100%; min-height: 46px; margin: 0; border-radius: 16px; font-size: 15px; font-weight: 800; }
-  .voice-settings { margin-top: 14px; padding: 14px; border: 1.5px solid #8fcbe8; border-radius: 18px; background: var(--card); box-shadow: 10px 10px 24px rgba(31, 112, 158, 0.18), -3px -3px 9px rgba(255, 255, 255, 0.8); }
-  .voice-label { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 900; color: var(--ink); }
-  .voice-select { width: 100%; min-height: 46px; border: 1px solid var(--line); border-radius: 14px; background: #f7fcff; color: var(--ink); padding: 10px 12px; font-size: 15px; outline: none; }
-  .voice-hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
   .import-btn { background: #eef9ff; color: #1677b8; border: 1.5px solid #8fcbe8; }
   .export-btn { background: #fff7e8; color: #9a5a00; border: 1.5px solid #f1c982; }
   .category-card { border: 1.5px solid #8fcbe8; background: var(--card); border-radius: 20px; padding: 24px 20px; box-shadow: 14px 14px 30px rgba(31, 112, 158, 0.32), -4px -4px 12px rgba(255, 255, 255, 0.85); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
@@ -226,8 +222,6 @@
 
     .home-tools { gap: 14px; margin-top: 18px; }
     .import-btn, .export-btn { min-height: 54px; border-radius: 18px; font-size: 16px; }
-    .voice-settings { margin-top: 18px; padding: 18px 20px; }
-    .voice-select { min-height: 50px; font-size: 16px; }
 
     .list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; align-items: stretch; }
     .title-item { align-self: stretch; padding: 8px; border-radius: 16px; }
@@ -282,8 +276,7 @@
     .category-desc { font-size: 13px; line-height: 1.65; }
     body.home-mode #homePage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; align-items: stretch; }
     .category-grid { grid-column: 1 / -1; }
-    .home-tools { margin: 0; max-width: none; align-content: center; }
-    .voice-settings { margin: 0; max-width: none; }
+    .home-tools { grid-column: 1 / -1; margin: 0; max-width: none; align-content: center; }
 
     .list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 
@@ -312,7 +305,7 @@
     .title-main:hover { background: #e1f3ff; border-color: #a9dcf6; }
     button:hover { filter: brightness(1.05); }
   }
-  .title-item:focus-visible, button:focus-visible, .voice-select:focus-visible,
+  .title-item:focus-visible, button:focus-visible,
   .text-input:focus-visible, .text-area:focus-visible { outline: 3px solid rgba(8, 127, 196, .45); outline-offset: 3px; }
 </style>
 </head>
@@ -377,14 +370,6 @@
       <button class="import-btn" id="importBtn" type="button">导入 TXT 数据</button>
       <button class="export-btn" id="exportBtn" type="button">导出全部数据</button>
       <input class="hidden" id="importFile" type="file" accept=".txt,text/plain">
-    </div>
-
-    <div class="voice-settings">
-      <label class="voice-label" for="voiceSelect">朗读声音</label>
-      <select class="voice-select" id="voiceSelect" aria-label="选择朗读声音">
-        <option value="">默认中文声音</option>
-      </select>
-      <p class="voice-hint">只显示当前手机已经安装的中文声音；选择后会保存在本浏览器。</p>
     </div>
   </section>
 
@@ -823,7 +808,6 @@ const DATA = {
 const STORAGE_KEY = "junior_chinese_progress_v2";
 const CUSTOM_STORAGE_KEY = "zhongkao_custom_items_v1";
 const RECENT_STORAGE_KEY = "zhongkao_recent_items_v1";
-const VOICE_STORAGE_KEY = "zhongkao_selected_voice_v1";
 
 let progress = {};
 let customItems = [];
@@ -898,51 +882,6 @@ const fullscreenAuthor = document.getElementById("fullscreenAuthor");
 const fullscreenText = document.getElementById("fullscreenText");
 const fullscreenContent = document.getElementById("fullscreenContent");
 const loopBtn = document.getElementById("loopBtn");
-const voiceSelect = document.getElementById("voiceSelect");
-
-function getSelectedVoiceURI() {
-  try { return localStorage.getItem(VOICE_STORAGE_KEY) || ""; } catch (error) { return ""; }
-}
-function saveSelectedVoiceURI(voiceURI) {
-  try {
-    if (voiceURI) localStorage.setItem(VOICE_STORAGE_KEY, voiceURI);
-    else localStorage.removeItem(VOICE_STORAGE_KEY);
-  } catch (error) {}
-}
-function getChineseVoices() {
-  if (!("speechSynthesis" in window)) return [];
-  return window.speechSynthesis.getVoices().filter(voice =>
-    /zh|Chinese|Mandarin/i.test(voice.lang + " " + voice.name)
-  );
-}
-function renderVoiceOptions() {
-  if (!("speechSynthesis" in window)) {
-    voiceSelect.innerHTML = '<option value="">当前浏览器不支持语音</option>';
-    voiceSelect.disabled = true;
-    return;
-  }
-  const voices = getChineseVoices();
-  const selectedURI = getSelectedVoiceURI();
-  const current = voices.find(voice => voice.voiceURI === selectedURI);
-  voiceSelect.innerHTML = '<option value="">默认中文声音</option>' + voices.map(voice => {
-    const label = `${voice.name}（${voice.lang}${voice.localService ? "·本地" : "·在线"}）`;
-    return `<option value="${escapeHtml(voice.voiceURI)}">${escapeHtml(label)}</option>`;
-  }).join("");
-  if (current) voiceSelect.value = current.voiceURI;
-}
-function getSelectedVoice() {
-  const selectedURI = getSelectedVoiceURI();
-  if (!selectedURI) return null;
-  return getChineseVoices().find(voice => voice.voiceURI === selectedURI) || null;
-}
-voiceSelect.addEventListener("change", () => {
-  saveSelectedVoiceURI(voiceSelect.value);
-  if (readingIndex >= 0) stopReading();
-});
-if ("speechSynthesis" in window) {
-  renderVoiceOptions();
-  window.speechSynthesis.onvoiceschanged = renderVoiceOptions;
-}
 
 function loadCustomItems() {
   try {
@@ -1214,9 +1153,7 @@ function speakSegment(index, token) {
   setActiveLine(index);
   const utterance = new SpeechSynthesisUtterance(seg.text);
   utterance.lang = "zh-CN";
-  const selectedVoice = getSelectedVoice();
-  const chineseVoice = selectedVoice
-    || window.speechSynthesis.getVoices().find(voice => /zh-CN/i.test(voice.lang))
+  const chineseVoice = window.speechSynthesis.getVoices().find(voice => /zh-CN/i.test(voice.lang))
     || window.speechSynthesis.getVoices().find(voice => /zh|Chinese|Mandarin/i.test(voice.lang + " " + voice.name));
   if (chineseVoice) utterance.voice = chineseVoice;
   utterance.rate = 0.88;
