@@ -114,8 +114,7 @@
   .full-mini { background: var(--primary-soft); color: var(--primary); }
   .read-mini { background: #eaf4ff; color: #075f9e; border-color: #b9dcf5; }
   .status { flex: 0 0 auto; font-size: 14px; border-radius: 999px; padding: 6px 11px; background: var(--primary-soft); color: var(--primary); }
-  .status.known { background: var(--green-soft); color: var(--green); }
-  .status.hard { background: var(--red-soft); color: var(--red); }
+  .status.fav { background: #fff1d6; color: #9a6410; }
   .detail-card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px 18px; box-shadow: var(--shadow); margin-top: 14px; }
   .detail-author-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 14px; }
   .detail-title { font-size: 25px; font-weight: 900; margin: 0; }
@@ -142,18 +141,16 @@
   #detailPage .actions .speak { grid-column: 1 / span 4; }
   #detailPage .actions .loop-btn { grid-column: 5 / span 4; }
   #detailPage .actions .detail-back-btn { grid-column: 9 / span 4; }
-  #detailPage .actions .known-btn, #detailPage .actions .hard-btn, #detailPage .actions .edit-btn, #detailPage .actions .copy-btn { grid-row: 2; grid-column: span 3; }
-  #detailPage .actions .known-btn { grid-column: 1 / span 3; }
-  #detailPage .actions .hard-btn { grid-column: 4 / span 3; }
-  #detailPage .actions .edit-btn { grid-column: 7 / span 3; }
-  #detailPage .actions .copy-btn { grid-column: 10 / span 3; }
+  #detailPage .actions .fav-btn, #detailPage .actions .edit-btn, #detailPage .actions .download-btn { grid-row: 2; grid-column: span 4; }
+  #detailPage .actions .fav-btn { grid-column: 1 / span 4; }
+  #detailPage .actions .edit-btn { grid-column: 5 / span 4; }
+  #detailPage .actions .download-btn { grid-column: 9 / span 4; }
   #detailPage .actions button { padding-left: 6px; padding-right: 6px; white-space: nowrap; }
   button { border: 0; border-radius: 12px; padding: 12px 8px; font-size: 15px; cursor: pointer; }
   .speak { background: var(--primary); color: #fff; }
-  .known-btn { background: #eafaf2; color: #087a4e; border: 1.5px solid #8bd9b6; font-weight: 800; }
-  .hard-btn { background: var(--red-soft); color: var(--red); border: 1.5px solid #f5a1a1; font-weight: 800; }
-  .known-btn.active { background: #08a86a; color: #fff; border-color: #08a86a; box-shadow: 0 6px 14px rgba(8, 168, 106, .28); }
-  .hard-btn.active { background: var(--red); color: #fff; border-color: var(--red); box-shadow: 0 6px 14px rgba(229, 35, 35, .28); }
+  .fav-btn { background: #fff6e3; color: #9a6410; border: 1.5px solid #f3cd8a; font-weight: 800; }
+  .fav-btn.active { background: #f0a020; color: #fff; border-color: #f0a020; box-shadow: 0 6px 14px rgba(240, 160, 32, .28); }
+  .download-btn { background: #eef4ff; color: #2b5cae; border: 1.5px solid #b9cdf2; font-weight: 800; }
   .loop-btn { background: var(--primary-soft); color: var(--primary); }
   .loop-btn.active { background: var(--primary); color: #fff; }
   .detail-back-btn { background: #f1f5f9; color: #334155; border: 1px solid #d7e0e8; font-weight: 800; }
@@ -168,18 +165,40 @@
   .stat { background: var(--card); border: 1.5px solid #8fcbe8; border-radius: 18px; padding: 16px 8px; text-align: center; box-shadow: 10px 10px 24px rgba(31, 112, 158, 0.22), -3px -3px 9px rgba(255, 255, 255, 0.8); }
   .stat b { display: block; font-size: 30px; line-height: 1.2; color: var(--primary); }
   .stat span { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); }
-  .stat.known b { color: var(--green); }
-  .stat.hard b { color: var(--red); }
+  .stat.fav b { color: #d98b10; }
+  .stat.todo b { color: var(--muted); }
   .field-label { display: block; margin: 16px 0 6px; font-weight: 800; font-size: 15px; }
   .text-input, .text-area { width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 13px 14px; font-size: 16px; line-height: 1.7; outline: none; color: var(--ink); }
   .text-area { resize: vertical; }
   .form-actions { grid-template-columns: 1fr 1fr; }
+  /* ===== 资料下载：从右向左滑入的卡片 ===== */
+  .sheet-mask { position: fixed; inset: 0; background: rgba(10, 44, 64, .36); z-index: 60; }
+  .download-sheet {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 61;
+    width: min(84vw, 380px);
+    display: flex; flex-direction: column; gap: 12px;
+    padding: calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+    background: #fff; border-left: 1px solid var(--line); border-radius: 20px 0 0 20px;
+    box-shadow: -14px 0 34px rgba(12, 60, 92, .18);
+    transform: translateX(105%);
+    transition: transform .32s cubic-bezier(.32, .72, 0, 1);
+  }
+  .download-sheet.open { transform: translateX(0); }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; }
+  .sheet-head strong { font-size: 19px; font-weight: 900; }
+  .sheet-close { background: #eef2f6; color: #4a606f; font-size: 14px; font-weight: 800; padding: 8px 16px; border-radius: 999px; }
+  .sheet-hint { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 0 0 2px; }
+  .sheet-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; text-align: left; padding: 15px 16px; border-radius: 14px; border: 1.5px solid #b9cdf2; background: #f4f8ff; }
+  .sheet-btn b { font-size: 16px; font-weight: 900; color: #1d4f9c; }
+  .sheet-btn span { font-size: 13px; color: #6b8199; line-height: 1.5; }
+  .sheet-btn.disabled { border-color: #e3e7ea; background: #f6f7f8; cursor: not-allowed; }
+  .sheet-btn.disabled b, .sheet-btn.disabled span { color: #a6b0b9; }
   .hidden { display: none !important; }
   @media (max-width: 480px) {
     .poem { font-size: 19px; }
     #detailPage .actions .speak, #detailPage .actions .loop-btn, #detailPage .actions .detail-back-btn,
-    #detailPage .actions .known-btn, #detailPage .actions .hard-btn, #detailPage .actions .edit-btn,
-    #detailPage .actions .copy-btn { font-size: 12px; padding-left: 3px; padding-right: 3px; }
+    #detailPage .actions .fav-btn, #detailPage .actions .edit-btn,
+    #detailPage .actions .download-btn { font-size: 12px; padding-left: 3px; padding-right: 3px; }
   }
 
   /* ===== 平板 / 电脑 适配：iPad 竖屏及以上（手机横屏按原样保持紧凑） ===== */
@@ -302,8 +321,8 @@
 
   <section class="stats" id="homeStats">
     <div class="stat"><b id="statTotal">0</b><span>总篇目</span></div>
-    <div class="stat known"><b id="statKnown">0</b><span>已背诵</span></div>
-    <div class="stat hard"><b id="statHard">0</b><span>待巩固</span></div>
+    <div class="stat fav"><b id="statFav">0</b><span>收藏学习</span></div>
+    <div class="stat todo"><b id="statTodo">0</b><span>待学习</span></div>
   </section>
 
   <div class="topbar hidden" id="topbar">
@@ -391,10 +410,9 @@
         <button class="speak" id="speakBtn">朗读</button>
         <button class="loop-btn" id="loopBtn">循环播放</button>
         <button class="detail-back-btn" id="detailBackBtn">返回</button>
-        <button class="known-btn" id="knownBtn">已背</button>
-        <button class="hard-btn" id="hardBtn">不熟</button>
+        <button class="fav-btn" id="favBtn">收藏学习</button>
         <button class="edit-btn" id="fullscreenBtn">全屏全文</button>
-        <button class="copy-btn" id="copyBtn">复制全文</button>
+        <button class="download-btn" id="downloadBtn">资料下载</button>
       </div>
       <div class="detail-tools hidden" id="detailTools">
         <button class="edit-btn" id="editBtn">编辑</button>
@@ -441,6 +459,23 @@
     <div class="fullscreen-text" id="fullscreenText"></div>
   </div>
 </div>
+
+<div class="sheet-mask hidden" id="downloadMask"></div>
+<aside class="download-sheet" id="downloadSheet" aria-hidden="true" aria-label="资料下载">
+  <div class="sheet-head">
+    <strong>资料下载</strong>
+    <button class="sheet-close" id="sheetClose" type="button">关闭</button>
+  </div>
+  <p class="sheet-hint">把这篇存到本地，离线也能看、能听。</p>
+  <button class="sheet-btn" id="dlTextBtn" type="button">
+    <b>下载整篇文章</b>
+    <span>保存为 TXT 文本，可用记事本或 WPS 打开</span>
+  </button>
+  <button class="sheet-btn" id="dlAudioBtn" type="button">
+    <b>下载朗读音频</b>
+    <span id="dlAudioHint">整篇朗读合并成一个 MP3</span>
+  </button>
+</aside>
 
 <script>
 const DATA = {
@@ -818,9 +853,14 @@ const notesBtn = document.getElementById("notesBtn");
 const notesPage = document.getElementById("notesPage");
 const notesContent = document.getElementById("notesContent");
 const speakBtn = document.getElementById("speakBtn");
-const copyBtn = document.getElementById("copyBtn");
-const knownBtn = document.getElementById("knownBtn");
-const hardBtn = document.getElementById("hardBtn");
+const favBtn = document.getElementById("favBtn");
+const downloadBtn = document.getElementById("downloadBtn");
+const downloadMask = document.getElementById("downloadMask");
+const downloadSheet = document.getElementById("downloadSheet");
+const sheetClose = document.getElementById("sheetClose");
+const dlTextBtn = document.getElementById("dlTextBtn");
+const dlAudioBtn = document.getElementById("dlAudioBtn");
+const dlAudioHint = document.getElementById("dlAudioHint");
 const backBtn = document.getElementById("backBtn");
 const detailBackBtn = document.getElementById("detailBackBtn");
 const listBackBtn = document.getElementById("listBackBtn");
@@ -840,8 +880,8 @@ const pasteArea = document.getElementById("pasteArea");
 const parseBtn = document.getElementById("parseBtn");
 const clearPasteBtn = document.getElementById("clearPasteBtn");
 const statTotal = document.getElementById("statTotal");
-const statKnown = document.getElementById("statKnown");
-const statHard = document.getElementById("statHard");
+const statFav = document.getElementById("statFav");
+const statTodo = document.getElementById("statTodo");
 const homeStats = document.getElementById("homeStats");
 const fullscreenBtn = document.getElementById("fullscreenBtn");
 const fullscreenView = document.getElementById("fullscreenView");
@@ -924,12 +964,10 @@ function escapeHtml(str) {
     .replaceAll("'", "&#39;");
 }
 function statusText(status) {
-  if (status === "known") return "已背";
-  if (status === "hard") return "不熟";
-  return "未标记";
+  return status ? "收藏学习" : "未标记";
 }
 function showPage(page) {
-  if (page !== "detail") { stopReading(); closeFullscreen(); }
+  if (page !== "detail") { stopReading(); closeFullscreen(); closeDownloadSheet(); }
   document.body.classList.toggle("detail-mode", page === "detail");
   document.body.classList.toggle("list-mode", page === "list");
   document.body.classList.toggle("home-mode", page === "home");
@@ -951,11 +989,10 @@ function getAllItems() {
 }
 function renderHomeStats() {
   const all = getAllItems();
-  const known = all.filter(item => progress[item.id] === "known").length;
-  const hard = all.filter(item => progress[item.id] === "hard").length;
+  const fav = all.filter(item => progress[item.id]).length;
   statTotal.textContent = all.length;
-  statKnown.textContent = known;
-  statHard.textContent = hard;
+  statFav.textContent = fav;
+  statTodo.textContent = all.length - fav;
 }
 function loadRecentItems() {
   try {
@@ -1334,49 +1371,75 @@ function openDetail(id, autoRead = false) {
   if (autoRead) startReading(false);
 }
 function updateDetailButtons() {
-  const status = progress[currentId] || "";
-  knownBtn.classList.toggle("active", status === "known");
-  hardBtn.classList.toggle("active", status === "hard");
+  favBtn.classList.toggle("active", !!progress[currentId]);
 }
 
-/* 修复：注解页复制注解，正文页复制标题+作者+正文 */
-async function copyCurrentArticle() {
-  const item = getItems().find(x => x.id === currentId);
+function currentItem() {
+  return getItems().find(x => x.id === currentId) || null;
+}
+function safeFileName(name) {
+  return String(name || "篇目").replace(/[\\/:*?"<>|]/g, "_").trim() || "篇目";
+}
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function downloadArticleText() {
+  const item = currentItem();
   if (!item) return;
-
-  const showingNotes = !notesPage.classList.contains("hidden");
-  const rawText = showingNotes ? (item.notes || "") : (item.text || "");
-
-  if (!rawText.trim()) {
-    alert(showingNotes ? "这篇还没有注解。" : "这篇还没有正文。");
+  const body = notesPage.classList.contains("hidden") ? (item.text || "") : (item.notes || "");
+  if (!String(body).trim()) {
+    alert("这篇还没有内容可以下载。");
     return;
   }
-
-  const text = showingNotes
-    ? rawText
-    : [item.title, item.author || "", "", rawText].filter(Boolean).join("\n");
-
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-    } else {
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      textarea.style.position = "fixed";
-      textarea.style.left = "-9999px";
-      textarea.style.top = "0";
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
-      const ok = document.execCommand("copy");
-      document.body.removeChild(textarea);
-      if (!ok) throw new Error("copy failed");
-    }
-    copyBtn.textContent = "已复制";
-    setTimeout(() => { copyBtn.textContent = "复制全文"; }, 1500);
-  } catch (error) {
-    alert("复制失败，请长按内容手动选择复制。");
+  const content = [item.title, item.author || "", "", body].filter((line, i) => line !== "" || i !== 1).join("\n");
+  downloadBlob(new Blob(["\ufeff" + content], { type: "text/plain;charset=utf-8" }),
+    `${safeFileName(item.title)}.txt`);
+  closeDownloadSheet();
+}
+async function downloadArticleAudio() {
+  const item = currentItem();
+  const entry = getAudioEntry(currentId);
+  if (!item || !entry || !entry.f) {
+    alert("这篇还没有朗读音频，暂时无法下载。");
+    return;
   }
+  const filename = `${safeFileName(item.title)}.mp3`;
+  try {
+    const response = await fetch(entry.f);
+    if (!response.ok) throw new Error(String(response.status));
+    downloadBlob(await response.blob(), filename);
+  } catch (error) {
+    const a = document.createElement("a");
+    a.href = entry.f;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+  closeDownloadSheet();
+}
+function openDownloadSheet() {
+  const hasAudio = !!getAudioEntry(currentId);
+  dlAudioBtn.disabled = !hasAudio;
+  dlAudioBtn.classList.toggle("disabled", !hasAudio);
+  dlAudioHint.textContent = hasAudio ? "整篇朗读合并成一个 MP3" : "这篇还没有朗读音频";
+  downloadMask.classList.remove("hidden");
+  downloadSheet.classList.add("open");
+  downloadSheet.setAttribute("aria-hidden", "false");
+  document.body.classList.add("sheet-open");
+}
+function closeDownloadSheet() {
+  downloadMask.classList.add("hidden");
+  downloadSheet.classList.remove("open");
+  downloadSheet.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("sheet-open");
 }
 
 function startReading(loop = false) {
@@ -1465,7 +1528,14 @@ notesBtn.addEventListener("click", () => {
     notesPage.scrollTop = 0;
   }
 });
-copyBtn.addEventListener("click", copyCurrentArticle);
+downloadBtn.addEventListener("click", openDownloadSheet);
+sheetClose.addEventListener("click", closeDownloadSheet);
+downloadMask.addEventListener("click", closeDownloadSheet);
+dlTextBtn.addEventListener("click", downloadArticleText);
+dlAudioBtn.addEventListener("click", downloadArticleAudio);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && downloadSheet.classList.contains("open")) closeDownloadSheet();
+});
 fullscreenBtn.addEventListener("click", () => openFullscreen(currentId));
 fullscreenExitBtn.addEventListener("click", closeFullscreen);
 loopBtn.addEventListener("click", () => {
@@ -1481,16 +1551,9 @@ detailText.addEventListener("click", event => {
   const span = event.target.closest("[data-audio]");
   if (span) playAudioFrom(span);
 });
-knownBtn.addEventListener("click", () => {
-  if (progress[currentId] === "known") delete progress[currentId];
-  else progress[currentId] = "known";
-  saveProgress();
-  updateDetailButtons();
-  renderHomeStats();
-});
-hardBtn.addEventListener("click", () => {
-  if (progress[currentId] === "hard") delete progress[currentId];
-  else progress[currentId] = "hard";
+favBtn.addEventListener("click", () => {
+  if (progress[currentId]) delete progress[currentId];
+  else progress[currentId] = "fav";
   saveProgress();
   updateDetailButtons();
   renderHomeStats();
@@ -1645,7 +1708,7 @@ function buildTextExport() {
       return;
     }
     section.items.forEach((item, index) => {
-      const status = progress[item.id] === "known" ? "已背" : progress[item.id] === "hard" ? "不熟" : "未标记";
+      const status = progress[item.id] ? "已收藏学习" : "未标记";
       lines.push(`标题：${item.title || "未命名"}`);
       lines.push(`作者/出处：${item.author || "未填写"}`);
       lines.push(`背诵状态：${status}`);
